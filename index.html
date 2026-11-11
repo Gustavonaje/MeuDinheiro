@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0f4c5c">
+<meta name="theme-color" content="#f1f2f5">
+<script>(function(){try{var t=localStorage.getItem('meudinheiro.tema');var d=t==='escuro'||(t!=='claro'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.setAttribute('data-theme',d?'dark':'light');}catch(e){}})();</script>
 <meta name="description" content="Controle de gastos, metas, cartões e quem me deve — funciona sem internet.">
 <title>Meu dinheiro</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -15,46 +16,72 @@
 <meta name="apple-mobile-web-app-title" content="Meu dinheiro">
 <meta name="mobile-web-app-capable" content="yes">
 <style>
+/* =============================================================
+   Meu dinheiro — sistema visual
+   Cartões brancos sobre fundo cinza, número grande com centavos
+   pequenos, azul como cor de ação, navegação flutuante.
+   O tema é decidido por data-theme no <html> (claro | escuro);
+   "automático" é resolvido em JavaScript.
+   ============================================================= */
 :root{
-  --bg:#eef1f3;
+  --bg:#f1f2f5;
   --surface:#ffffff;
-  --surface-2:#f6f8f9;
-  --ink:#10171c;
-  --ink-2:#4f5d66;
-  --ink-3:#7d8b94;
-  --line:#dde4e8;
-  --line-2:#eaeff1;
+  --surface-2:#f4f5f7;
+  --thumb:#ffffff;
+  --ink:#0e1014;
+  --ink-2:#4a5160;
+  --ink-3:#737a89;
+  --line:#e6e8ee;
+  --line-2:#eff0f4;
 
-  --brand:#0f4c5c;
-  --brand-2:#156b80;
+  --brand:#2563eb;
+  --brand-2:#1d4ed8;
+  --brand-f:#2563eb;--brand-f2:#1d4ed8;
+  --brand-bg:#e8effe;
   --on-brand:#ffffff;
 
-  --pos:#157f5a;   --pos-bg:#e3f2eb;   --on-pos:#fff;
-  --neg:#b3402c;   --neg-bg:#fae9e5;   --on-neg:#fff;
-  --res:#946013;   --res-bg:#f9efd9;   --on-res:#fff;
-  --com:#5b53c4;   --com-bg:#eceafa;   --on-com:#fff;
-  --rec:#8a3fae;   --rec-bg:#f3e8f8;   --on-rec:#fff;
+  --pos:#12813f;   --pos-bg:#e4f5ea;   --on-pos:#fff;
+  --neg:#cf3434;   --neg-bg:#fdeaea;   --on-neg:#fff;
+  --res:#a35f0b;   --res-bg:#fbf0dc;   --on-res:#fff;
+  --com:#2457d6;   --com-bg:#e8effe;   --on-com:#fff;
+  --rec:#9333ea;   --rec-bg:#f4eafd;   --on-rec:#fff;
+  /* preenchimentos (barras, ícones): mais vivos que a cor de texto */
+  --pos-f:#22b35e; --neg-f:#ef4d4d; --res-f:#f5a623; --com-f:#2563eb; --rec-f:#a855f7;
 
-  --r:10px; --r-lg:14px;
-  --shadow:0 1px 2px rgba(16,23,28,.05);
-  --shadow-lg:0 10px 30px -14px rgba(16,23,28,.35);
-  --nav-w:236px;
+  --r:12px; --r-lg:20px;
+  --shadow:0 1px 2px rgba(14,16,20,.04);
+  --shadow-lg:0 14px 34px -14px rgba(14,16,20,.30);
+  --nav-w:248px;
   --tap:44px;
+  color-scheme:light;
 }
-@media (prefers-color-scheme:dark){
-  :root{
-    --bg:#0e1316; --surface:#161d21; --surface-2:#1c2429;
-    --ink:#e9eef1; --ink-2:#a6b4bc; --ink-3:#78868e;
-    --line:#273137; --line-2:#1f282d;
-    --brand:#5fc3cf; --brand-2:#86d6df; --on-brand:#06282f;
-    --pos:#4fc395; --pos-bg:#12271f; --on-pos:#06251a;
-    --neg:#e8836b; --neg-bg:#2a1a16; --on-neg:#2a1109;
-    --res:#dcae52; --res-bg:#271f12; --on-res:#241a05;
-    --com:#9b93ef; --com-bg:#1d1b33; --on-com:#12102b;
-    --rec:#c48ade; --rec-bg:#271a2e; --on-rec:#2a0f36;
-    --shadow:0 1px 2px rgba(0,0,0,.4);
-    --shadow-lg:0 10px 30px -14px rgba(0,0,0,.8);
-  }
+:root[data-theme="dark"]{
+  --bg:#0b0c0f;
+  --surface:#15171b;
+  --surface-2:#1d2025;
+  --thumb:#2d3139;
+  --ink:#f2f3f5;
+  --ink-2:#a9afbb;
+  --ink-3:#737a88;
+  --line:#262a31;
+  --line-2:#1e2127;
+
+  --brand:#3b82f6;
+  --brand-2:#60a5fa;
+  --brand-f:#2f6bed;--brand-f2:#3d79f5;
+  --brand-bg:#15244a;
+  --on-brand:#ffffff;
+
+  --pos:#3ecf7a;   --pos-bg:#11281b;   --on-pos:#06251a;
+  --neg:#f87171;   --neg-bg:#2d1616;   --on-neg:#2a1109;
+  --res:#f0b352;   --res-bg:#2b2110;   --on-res:#241a05;
+  --com:#6ea0ff;   --com-bg:#15244a;   --on-com:#0b1730;
+  --rec:#c084fc;   --rec-bg:#291a3a;   --on-rec:#2a0f36;
+  --pos-f:#2fbf6b; --neg-f:#f06060; --res-f:#f5a623; --com-f:#3b82f6; --rec-f:#a855f7;
+
+  --shadow:0 1px 2px rgba(0,0,0,.45);
+  --shadow-lg:0 14px 34px -14px rgba(0,0,0,.85);
+  color-scheme:dark;
 }
 
 *{box-sizing:border-box}
@@ -63,80 +90,111 @@ html{overflow-x:clip}
 body{overflow-x:clip}
 body{
   background:var(--bg); color:var(--ink);
-  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
   font-size:15px; line-height:1.45; -webkit-font-smoothing:antialiased; -webkit-text-size-adjust:100%;
 }
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;background:none;border:0;padding:0;text-align:inherit}
-:focus-visible{outline:2px solid var(--brand);outline-offset:2px;border-radius:6px}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px;border-radius:8px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 .num{font-variant-numeric:tabular-nums;letter-spacing:-.012em}
-.eyebrow{font-size:11px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:var(--ink-3)}
+.eyebrow{font-size:12.5px;font-weight:560;color:var(--ink-2)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .pos{color:var(--pos)} .neg{color:var(--neg)} .res{color:var(--res)}
 .com{color:var(--com)} .rec{color:var(--rec)} .mut{color:var(--ink-3)}
 
-/* ---------------- shell ---------------- */
+/* dinheiro em destaque: R$ e centavos recuam, o inteiro aparece */
+.grana{font-variant-numeric:tabular-nums;letter-spacing:-.035em;white-space:nowrap;line-height:1.05}
+.grana .g-rs{font-size:.7em;font-weight:620;color:var(--ink-3);letter-spacing:-.02em}
+.grana .g-int{font-weight:760}
+.grana .g-ct{font-size:.5em;font-weight:620;color:var(--ink-3);letter-spacing:0}
+
+/* ---------------- casca ---------------- */
 .app{display:flex;min-height:100vh}
 .side{display:none}
 .main{flex:1;min-width:0;display:flex;flex-direction:column}
-.content{flex:1;padding:16px;padding-bottom:104px;max-width:1180px;width:100%;margin:0 auto}
+.content{flex:1;padding:6px 12px 118px;max-width:1280px;width:100%;margin:0 auto}
 
-.topbar{
-  position:sticky;top:0;z-index:30;background:var(--bg);
-  border-bottom:1px solid var(--line);
-}
-.topbar-in{display:flex;align-items:center;gap:10px;padding:10px 16px;max-width:1180px;margin:0 auto}
-.topbar h1{font-size:17px;font-weight:700;letter-spacing:-.02em;margin:0;flex:1;min-width:0;
+.topbar{position:sticky;top:0;z-index:30;background:var(--bg);padding:10px 12px 8px}
+.topbar-in{display:flex;align-items:center;gap:11px;padding:9px 10px 9px 12px;
+  background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);
+  max-width:1280px;margin:0 auto}
+.topbar h1{font-size:17px;font-weight:720;letter-spacing:-.025em;margin:0;flex:1;min-width:0;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.logo{width:30px;height:30px;border-radius:9px;background:var(--brand);color:var(--on-brand);
-  display:grid;place-items:center;font-size:12.5px;font-weight:800;flex:none}
+.logo{width:34px;height:34px;border-radius:11px;background:var(--brand-f);color:var(--on-brand);
+  display:grid;place-items:center;font-size:12.5px;font-weight:800;letter-spacing:-.02em;flex:none}
+.topbar .top-add{display:none}
 
-.iconbtn{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;
+.iconbtn{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;
   color:var(--ink-2);background:var(--surface);border:1px solid var(--line);flex:none}
 .iconbtn:hover{color:var(--ink);border-color:var(--ink-3)}
 .iconbtn svg{width:18px;height:18px}
 
-/* desktop sidebar */
+/* computador: lateral e barra de cima são cartões flutuando no fundo */
 @media (min-width:1024px){
+  .app{padding:0 16px;gap:16px}
   .side{
     display:flex;flex-direction:column;width:var(--nav-w);flex:none;
-    background:var(--surface);border-right:1px solid var(--line);
-    position:sticky;top:0;height:100vh;overflow-y:auto;padding:16px 12px;
+    background:var(--surface);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);
+    position:sticky;top:16px;height:calc(100vh - 32px);margin:16px 0;overflow-y:auto;padding:18px 12px 14px;
   }
-  .side-brand{display:flex;align-items:center;gap:10px;padding:4px 8px 16px}
-  .side-brand b{font-size:15px;font-weight:750;letter-spacing:-.02em}
+  .side-brand{display:flex;align-items:center;gap:11px;padding:2px 8px 18px}
+  .side-brand b{display:block;font-size:14.5px;font-weight:720;letter-spacing:-.02em;line-height:1.2}
+  .side-brand small{display:block;font-size:11.5px;color:var(--ink-3);margin-top:1px}
+  .side-sec{font-size:11.5px;font-weight:600;color:var(--ink-3);padding:12px 10px 6px}
   .side-nav{display:flex;flex-direction:column;gap:2px}
-  .side-link{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;
-    font-size:14px;font-weight:600;color:var(--ink-2)}
-  .side-link svg{width:18px;height:18px;flex:none}
+  .side-link{display:flex;align-items:center;gap:11px;padding:9px 10px;border-radius:11px;
+    font-size:13.5px;font-weight:560;color:var(--ink-2)}
+  .side-link svg{width:17px;height:17px;flex:none;color:var(--ink-3)}
   .side-link:hover{background:var(--surface-2);color:var(--ink)}
-  .side-link[aria-current="page"]{background:var(--brand);color:var(--on-brand)}
-  .side-foot{margin-top:auto;padding-top:14px;border-top:1px solid var(--line-2)}
-  .side-total{padding:10px;border-radius:var(--r);background:var(--surface-2)}
-  .side-total .v{font-size:19px;font-weight:750;letter-spacing:-.025em;margin-top:2px}
-  .content{padding:22px 28px;padding-bottom:40px}
-  .iconbtn{width:36px;height:36px;border-radius:9px}
-  .topbar-in{padding:14px 28px}
-  .topbar h1{font-size:21px}
-  .botnav,.fab{display:none!important}
+  .side-link[aria-current="page"]{background:var(--surface-2);color:var(--ink);font-weight:680}
+  .side-link[aria-current="page"] svg{color:var(--brand)}
+  .side-foot{margin-top:auto;padding-top:14px}
+  .side-total{padding:12px;border-radius:14px;background:var(--surface-2)}
+  .side-total .v{font-size:20px;margin-top:3px}
+  .side-tema{display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding:12px 8px 4px;font-size:13px;font-weight:560;color:var(--ink-2)}
+  .side-tema > span{display:flex;align-items:center;gap:9px}
+  .side-tema > span svg{width:16px;height:16px;color:var(--ink-3)}
+
+  .topbar{padding:16px 0 12px}
+  .topbar-in{padding:13px 14px 13px 22px;border-radius:22px;margin:0}
+  .topbar h1{font-size:23px;font-weight:720;letter-spacing:-.03em}
+  .topbar .top-add{display:inline-flex}
+  .content{padding:2px 0 36px;margin:0}
+  .iconbtn{width:36px;height:36px;border-radius:11px}
+  .botnav{display:none!important}
   .logo-mobile{display:none}
 }
 
-/* mobile nav */
-.botnav{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--surface);
-  border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-.botnav-in{display:grid;grid-template-columns:repeat(5,1fr);max-width:620px;margin:0 auto}
-.navbtn{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 2px;
-  color:var(--ink-3);font-size:10px;font-weight:650}
-.navbtn svg{width:20px;height:20px}
-.navbtn[aria-current="page"]{color:var(--brand)}
-.fab{position:fixed;right:16px;bottom:calc(74px + env(safe-area-inset-bottom));z-index:41;
-  width:54px;height:54px;border-radius:17px;background:var(--brand);color:var(--on-brand);
-  display:grid;place-items:center;box-shadow:var(--shadow-lg)}
+/* seletor de tema: sol e lua */
+.tema-seg{display:inline-flex;gap:2px;padding:3px;border-radius:999px;background:var(--surface-2);
+  border:1px solid var(--line)}
+.tema-seg button{width:34px;height:30px;border-radius:999px;display:grid;place-items:center;color:var(--ink-3)}
+.tema-seg button svg{width:15px;height:15px}
+.tema-seg button[aria-pressed="true"]{background:var(--thumb);color:var(--ink);box-shadow:var(--shadow)}
+@media (max-width:1023px){ .tema-seg button{width:44px;height:38px} }
+
+/* celular: navegação em pílula flutuante, com o + ao lado */
+.botnav{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:40;
+  display:flex;align-items:center;gap:10px;max-width:560px;margin:0 auto;pointer-events:none}
+.botnav-in{flex:1;min-width:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;
+  background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:5px;
+  box-shadow:var(--shadow-lg);pointer-events:auto}
+.navbtn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  height:52px;border-radius:999px;color:var(--ink-3);font-size:10.5px;font-weight:620;min-width:0}
+.navbtn svg{width:19px;height:19px}
+.navbtn span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.navbtn[aria-current="page"]{background:var(--ink);color:var(--surface)}
+.fab{flex:none;width:58px;height:58px;border-radius:50%;background:var(--brand-f);color:var(--on-brand);
+  display:grid;place-items:center;box-shadow:0 12px 26px -10px color-mix(in srgb,var(--brand) 75%,transparent);
+  pointer-events:auto}
+.fab:hover{background:var(--brand-f2)}
 .fab svg{width:24px;height:24px}
-.fab{transition:transform .22s ease,opacity .18s ease}
-.fab.oculto{transform:translateY(96px) scale(.9);opacity:0;pointer-events:none}
+
+.botnav::before{content:"";position:fixed;left:0;right:0;bottom:0;z-index:-1;pointer-events:none;
+  height:calc(104px + env(safe-area-inset-bottom));
+  background:linear-gradient(to top,var(--bg) 42%,transparent)}
 
 /* ---------------- blocos ---------------- */
 .grid{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
@@ -146,30 +204,68 @@ button{cursor:pointer;background:none;border:0;padding:0;text-align:inherit}
   .grid-3{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);
-  padding:16px;box-shadow:var(--shadow)}
-.card + .card{margin-top:14px}
-.card-head{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
-.card-head h2{font-size:14px;font-weight:700;margin:0;letter-spacing:-.01em;flex:1 1 auto;min-width:0}
+  padding:18px;box-shadow:var(--shadow)}
+.card + .card,.hero + .card,.card + .hero,.content > * + .card,.content > * + .hero{margin-top:14px}
+@media (min-width:1024px){ .card{padding:22px} }
+.card-head{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.card-head h2{font-size:14.5px;font-weight:660;margin:0;letter-spacing:-.015em;flex:1 1 auto;min-width:0}
 .card-head > *{min-width:0}
-.link{font-size:12.5px;font-weight:650;color:var(--brand);
+.link{font-size:12.5px;font-weight:620;color:var(--brand);
   display:inline-flex;align-items:center;min-height:36px;margin-block:-9px;flex:none}
+.card-ic{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;flex:none;
+  background:var(--brand-bg);color:var(--brand)}
+.card-ic svg{width:21px;height:21px}
+.card-ic.i-pos{background:var(--pos-bg);color:var(--pos)}
+.card-ic.i-com{background:var(--com-bg);color:var(--com)}
+.card-ic.i-res{background:var(--res-bg);color:var(--res)}
 
-/* hero patrimônio + barra de composição */
+/* destaque do início + barra de composição */
 .hero{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);
-  padding:20px;box-shadow:var(--shadow)}
-.hero-v{font-size:36px;font-weight:780;letter-spacing:-.035em;line-height:1.05;margin:6px 0 0}
-@media (min-width:1024px){.hero-v{font-size:42px}}
-.comp{display:flex;height:30px;border-radius:8px;overflow:hidden;margin-top:18px;
-  background:var(--surface-2);border:1px solid var(--line-2)}
-.comp-seg{min-width:2px;transition:filter .15s}
-.comp-seg:hover{filter:brightness(1.12)}
-.comp-legend{display:grid;gap:8px;margin-top:14px;grid-template-columns:minmax(0,1fr)}
-@media (min-width:640px){.comp-legend{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  padding:20px 18px;box-shadow:var(--shadow)}
+@media (min-width:1024px){ .hero{padding:24px 22px} }
+.hero-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.hero-t{font-size:14.5px;font-weight:660;letter-spacing:-.015em}
+.hero-linha{display:flex;align-items:center;flex-wrap:wrap;gap:8px 18px;margin-top:2px}
+.hero-v{font-size:42px;margin:0;font-weight:760;letter-spacing:-.035em;line-height:1.08}
+@media (min-width:1024px){.hero-v{font-size:56px}}
+.hero-nota{font-size:12.5px;color:var(--ink-3);line-height:1.45;min-width:0}
+.hero-nota b{display:flex;align-items:center;gap:5px;font-size:13.5px;font-weight:660;color:var(--pos)}
+.hero-nota b.neg{color:var(--neg)}
+.hero-nota b svg{width:14px;height:14px}
+@media (min-width:640px){ .hero-nota{padding-left:18px;border-left:1px solid var(--line)} }
+.comp{display:flex;gap:3px;height:10px;margin-top:22px}
+.comp-seg{min-width:6px;border-radius:99px}
+.comp-legend{display:grid;gap:12px 14px;margin-top:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
 @media (min-width:900px){.comp-legend{grid-template-columns:repeat(4,minmax(0,1fr))}}
-.leg{display:flex;align-items:flex-start;gap:8px;text-align:left;width:100%}
-.leg .sw{width:10px;height:10px;border-radius:3px;flex:none;margin-top:5px}
-.leg .n{font-size:12px;color:var(--ink-2);font-weight:600;display:block}
-.leg .v{font-size:15px;font-weight:720;display:block;margin-top:1px}
+.leg{display:block;text-align:left;width:100%;min-width:0;border-radius:10px}
+.leg .n{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--ink-2);font-weight:520}
+.leg .sw{width:7px;height:7px;border-radius:50%;flex:none}
+.leg .v{display:block;font-size:15px;font-weight:700;margin-top:3px;letter-spacing:-.02em}
+.leg .p{font-size:11px;font-weight:560;color:var(--ink-3);margin-left:5px;letter-spacing:0}
+
+/* cartão de crédito desenhado */
+.cartao-bloco{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+.cartao-info{min-width:0}
+@media (min-width:860px){ .cartao-bloco{grid-template-columns:300px minmax(0,1fr);align-items:start;gap:24px} }
+.cc{display:flex;flex-direction:column;justify-content:space-between;width:100%;max-width:340px;
+  aspect-ratio:1.586;border-radius:18px;padding:16px 18px;color:#fff;text-align:left;
+  background:
+    radial-gradient(120% 90% at 100% 0%,rgba(255,255,255,.20),transparent 55%),
+    linear-gradient(135deg,color-mix(in srgb,var(--cc) 82%,#000) 0%,color-mix(in srgb,var(--cc) 48%,#000) 100%);
+  box-shadow:0 16px 30px -18px color-mix(in srgb,var(--cc) 70%,#000),inset 0 0 0 1px rgba(255,255,255,.10)}
+.cc:hover{filter:brightness(1.06)}
+.cc-topo{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.cc-topo b{font-size:15px;font-weight:680;letter-spacing:-.01em;min-width:0;overflow:hidden;
+  text-overflow:ellipsis;white-space:nowrap}
+.cc-estado{flex:none;font-size:10.5px;font-weight:660;padding:3px 9px;border-radius:999px;
+  background:rgba(255,255,255,.18)}
+.cc-chip{width:38px;height:28px;border-radius:7px;
+  background:linear-gradient(135deg,#f3f4f6,#b9bec9);box-shadow:inset 0 0 0 1px rgba(0,0,0,.12);
+  position:relative}
+.cc-chip::after{content:"";position:absolute;inset:6px 0;border-block:1px solid rgba(0,0,0,.22)}
+.cc-base{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.cc-base small{display:block;font-size:9.5px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;opacity:.7}
+.cc-base b{display:block;font-size:14.5px;font-weight:700;margin-top:2px;letter-spacing:-.01em}
 
 /* tiles */
 .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
@@ -180,34 +276,39 @@ button{cursor:pointer;background:none;border:0;padding:0;text-align:inherit}
   .tiles-3 > :last-child:nth-child(3){grid-column:1 / -1}
 }
 @media (min-width:900px){.tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
-.tile{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);
-  padding:13px 14px;text-align:left;box-shadow:var(--shadow)}
-.tile:hover{border-color:var(--ink-3)}
-.tile .l{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);
-  display:flex;align-items:center;gap:5px}
-.tile .l svg{width:12px;height:12px}
-.tile .v{font-size:19px;font-weight:740;letter-spacing:-.025em;margin-top:5px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:16px;
+  padding:14px 15px;text-align:left;box-shadow:var(--shadow)}
+button.tile:hover{border-color:var(--ink-3)}
+.tile .l{font-size:12px;font-weight:560;color:var(--ink-2);display:flex;align-items:center;gap:6px}
+.tile .l svg{width:13px;height:13px;color:var(--ink-3)}
+.tile .v{font-size:20px;font-weight:740;letter-spacing:-.03em;margin-top:6px}
 .tile .s{font-size:11.5px;color:var(--ink-3);margin-top:2px}
 
-/* listas e tabelas */
-.rows{border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--surface)}
-.row{display:flex;align-items:center;gap:12px;padding:11px 13px;width:100%;text-align:left;
+/* listas: soltas viram cartão; dentro de cartão são só linhas com divisória */
+.rows{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--surface);
+  box-shadow:var(--shadow)}
+.card .rows,.hero .rows{border:0;border-radius:0;box-shadow:none;background:none;margin:0 -4px}
+.sheet .rows{border-radius:14px;box-shadow:none}
+.row{display:flex;align-items:center;gap:12px;padding:12px 14px;width:100%;text-align:left;
   border-bottom:1px solid var(--line-2);min-height:var(--tap)}
+.card .rows .row,.hero .rows .row{padding:11px 4px;border-radius:0}
 .rows .row:last-child{border-bottom:0}
 button.row:hover{background:var(--surface-2)}
-.row-ic{width:32px;height:32px;border-radius:9px;flex:none;display:grid;place-items:center;
-  font-size:12px;font-weight:800;color:#fff}
+.card .rows button.row:hover{background:none}
+.card .rows button.row:hover .row-t{color:var(--brand)}
+.row-ic{width:34px;height:34px;border-radius:11px;flex:none;display:grid;place-items:center;
+  font-size:11.5px;font-weight:760;color:#fff}
 .row-ic svg{width:15px;height:15px}
 .row-mid{flex:1;min-width:0}
-.row-t{font-size:14px;font-weight:620;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.row-t{font-size:14px;font-weight:600;letter-spacing:-.012em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
 .row-s{font-size:12px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;margin-top:1px}
-.row-v{font-size:14.5px;font-weight:700;flex:none;white-space:nowrap}
+.row-v{font-size:14.5px;font-weight:700;flex:none;white-space:nowrap;letter-spacing:-.015em}
 
-.daygroup{margin-top:16px}
-.dayhead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:0 3px 6px}
-.dayhead .d{font-size:12px;font-weight:700;color:var(--ink-2)}
+.daygroup{margin-top:18px}
+.dayhead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:0 6px 8px}
+.dayhead .d{font-size:12.5px;font-weight:650;color:var(--ink-2)}
 .dayhead .d::first-letter{text-transform:uppercase}
-.dayhead .t{font-size:12px;color:var(--ink-3)}
+.dayhead .t{font-size:12.5px;color:var(--ink-3);font-weight:560}
 
 .tbl-rola{overflow-x:auto;-webkit-overflow-scrolling:touch}
 table.tbl{width:100%;border-collapse:collapse;font-size:13.5px}
@@ -217,168 +318,177 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13.5px}
   .tbl th:first-child,.tbl td:first-child{padding-left:2px}
   .tbl th:last-child,.tbl td:last-child{padding-right:2px}
 }
-@media (max-width:380px){
-  .topbar-nuvem .nuvem-pill span{display:none}
-  .topbar-nuvem .nuvem-pill{padding:0;border-radius:999px;
-    width:38px;height:38px;justify-content:center}
-}
-.tbl th{text-align:left;font-size:10.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;
-  color:var(--ink-3);padding:8px 10px;border-bottom:1px solid var(--line)}
-.tbl td{padding:9px 10px;border-bottom:1px solid var(--line-2)}
+.tbl th{text-align:left;font-size:11.5px;font-weight:600;color:var(--ink-3);padding:8px 10px;
+  border-bottom:1px solid var(--line)}
+.tbl td{padding:10px 10px;border-bottom:1px solid var(--line-2)}
 .tbl tr:last-child td{border-bottom:0}
 .tbl tbody tr:hover{background:var(--surface-2)}
 .tbl .r{text-align:right}
 .tbl .clickable{cursor:pointer}
 
 /* barras */
-.bar{display:flex;height:7px;border-radius:99px;background:var(--surface-2);overflow:hidden;border:1px solid var(--line-2)}
+.bar{display:flex;height:8px;border-radius:99px;background:var(--surface-2);overflow:hidden}
 .bar span{display:block;height:100%;border-radius:99px;flex:none}
-.bar span.proj{background:repeating-linear-gradient(135deg,var(--rec) 0 5px,color-mix(in srgb,var(--rec) 55%,transparent) 5px 10px)}
+.bar span.proj{background:repeating-linear-gradient(135deg,var(--rec-f) 0 5px,color-mix(in srgb,var(--rec-f) 55%,transparent) 5px 10px)}
 .meta-linha{display:flex;justify-content:space-between;gap:12px;font-size:12.5px;
-  color:var(--ink-3);margin-top:7px}
+  color:var(--ink-3);margin-top:8px}
 .meta-linha > *{min-width:0}
 @media (max-width:559px){
   .meta-linha{display:grid;grid-template-columns:1fr;gap:2px}
   .btn-nova{width:100%}
 }
-.catlinha{display:block;width:100%;padding:7px 2px;margin-bottom:3px;border-radius:8px}
+.catlinha{display:block;width:100%;padding:8px 2px;margin-bottom:2px;border-radius:10px}
 .catlinha:hover{background:var(--surface-2)}
-.minibars{display:flex;gap:3px;height:7px}
+.minibars{display:flex;gap:3px;height:8px}
 .minibars span{border-radius:99px}
 
-/* ---------------- agenda: linha com ação do lado ---------------- */
-.ag-row{display:flex;align-items:stretch;border-bottom:1px solid var(--line-2);background:var(--surface)}
+/* ---------------- agenda: linha com o botão de resolver ---------------- */
+.ag-row{display:flex;align-items:center;gap:4px;border-bottom:1px solid var(--line-2);padding-right:12px}
 .rows .ag-row:last-child{border-bottom:0}
-.ag-abrir{flex:1;min-width:0;display:flex;align-items:center;gap:11px;padding:12px 13px;text-align:left}
-.ag-abrir:hover{background:var(--surface-2)}
+.card .rows .ag-row{padding-right:0}
+.ag-abrir{flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:13px 10px 13px 14px;text-align:left}
+.card .rows .ag-abrir{padding-left:4px}
+.ag-abrir:hover .row-t{color:var(--brand)}
 .ag-mid{flex:1;min-width:0}
-.ag-acao{flex:none;width:78px;display:flex;flex-direction:column;align-items:center;justify-content:center;
-  gap:3px;border-left:1px solid var(--line-2);background:var(--com-bg);color:var(--com);
-  font-size:11px;font-weight:750;letter-spacing:-.01em}
-.ag-acao svg{width:17px;height:17px}
-.ag-acao:hover{filter:brightness(.95)}
-.ag-acao.a-com{background:var(--com-bg);color:var(--com)}
+.ag-acao{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:5px;
+  height:36px;padding:0 13px 0 10px;border-radius:999px;background:var(--com-bg);color:var(--com);
+  font-size:12.5px;font-weight:680;letter-spacing:-.01em;white-space:nowrap}
+.ag-acao svg{width:14px;height:14px}
+.ag-acao:hover{filter:brightness(.96)}
+.ag-acao.a-com{background:var(--brand-bg);color:var(--brand)}
 .ag-acao.a-pos{background:var(--pos-bg);color:var(--pos)}
 .ag-acao.a-res{background:var(--res-bg);color:var(--res)}
 .ag-acao.a-neg{background:var(--neg-bg);color:var(--neg)}
-.ag-resumo .ag-n{font-size:19px;font-weight:760;letter-spacing:-.03em;margin-top:2px}
-.ag-resumo .hint{margin-top:2px}
+.ag-resumo .ag-n{font-size:25px;margin-top:6px;display:block}
+.rot{font-size:12.5px;font-weight:560;color:var(--ink-2)}
+.mes-n{font-size:22px;margin-top:5px}
+.neg .g-int{color:var(--neg)}
+.pos .g-int{color:var(--pos)}
+.ag-resumo .hint{margin-top:4px}
 .ag-botoes{margin:14px 0 4px}
-.ag-mes{display:flex;justify-content:flex-start;margin-bottom:12px}
-.selmes{display:flex;align-items:center;gap:4px;background:var(--surface);
-  border:1px solid var(--line);border-radius:999px;padding:3px}
-.selmes .seta{border:0;background:none;width:38px;height:38px}
-.selmes .rotulo{min-width:112px;text-align:center;font-size:13.5px;font-weight:650}
-.selmes .rotulo::first-letter{text-transform:uppercase}
-@media (min-width:1024px){ .selmes .seta{width:34px;height:34px} }
-.ag-composicao{margin-top:12px;padding-top:11px;border-top:1px solid var(--line-2);
+.ag-mes{margin-bottom:14px}
+.selmes{display:flex;align-items:center;gap:6px;background:var(--surface);
+  border:1px solid var(--line);border-radius:18px;padding:8px 10px;box-shadow:var(--shadow)}
+.selmes .seta{border:0;background:none;width:38px;height:38px;color:var(--ink-3)}
+.selmes .seta:hover{background:var(--surface-2);color:var(--ink)}
+.selmes .rotulo{flex:1;min-width:0;font-size:21px;font-weight:400;color:var(--ink-3);
+  letter-spacing:-.03em;padding-left:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.selmes .rotulo b{font-weight:720;color:var(--ink)}
+@media (min-width:1024px){
+  .selmes{padding:10px 14px;border-radius:20px}
+  .selmes .rotulo{font-size:24px}
+}
+.ag-composicao{margin-top:14px;padding-top:12px;border-top:1px solid var(--line-2);
   font-size:12.5px;color:var(--ink-3)}
-.ag-composicao b{color:var(--ink-2);font-weight:700}
+.ag-composicao b{color:var(--ink-2);font-weight:680}
 .secao-ag{margin-top:26px}
-.secao-ag h2{font-size:14px;font-weight:700;margin:0 0 10px;letter-spacing:-.01em}
-.card.destaque{border-color:var(--res);box-shadow:0 0 0 3px var(--res-bg),var(--shadow)}
+.secao-ag h2{font-size:14.5px;font-weight:660;margin:0 0 10px;letter-spacing:-.015em;padding:0 6px}
+.card.destaque{border-color:color-mix(in srgb,var(--brand) 38%,var(--line))}
 
 /* ---------------- atalhos de registro ---------------- */
 .atalhos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
-.atalho{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:7px;
-  padding:13px 6px;border-radius:var(--r);border:1px solid var(--line);background:var(--surface-2);
-  font-size:12px;font-weight:680;color:var(--ink);line-height:1.2;text-align:center;min-height:82px}
-.atalho:hover{border-color:var(--ink-3);background:var(--surface)}
-.atalho .at-ic{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;flex:none}
+.atalho{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:8px;
+  padding:14px 6px;border-radius:16px;background:var(--surface-2);
+  font-size:12px;font-weight:620;color:var(--ink);line-height:1.2;text-align:center;min-height:86px}
+.atalho:hover{background:var(--line-2)}
+.atalho .at-ic{width:38px;height:38px;border-radius:13px;display:grid;place-items:center;flex:none}
 .atalho .at-ic svg{width:17px;height:17px}
 .atalho.a-neg .at-ic{background:var(--neg-bg);color:var(--neg)}
 .atalho.a-pos .at-ic{background:var(--pos-bg);color:var(--pos)}
-.atalho.a-com .at-ic{background:var(--com-bg);color:var(--com)}
+.atalho.a-com .at-ic{background:var(--brand-bg);color:var(--brand)}
 .atalho.a-res .at-ic{background:var(--res-bg);color:var(--res)}
 @media (max-width:420px){
   .atalhos{gap:7px}
-  .atalho{font-size:11.5px;padding:11px 4px;min-height:76px}
+  .atalho{font-size:11.5px;padding:12px 4px;min-height:80px}
 }
 
 /* chips e tags */
 .chips{display:flex;flex-wrap:wrap;gap:7px;padding:2px 0}
-.chip{flex:none;padding:9px 14px;border-radius:999px;font-size:13px;font-weight:620;
+.chip{flex:none;padding:9px 15px;border-radius:999px;font-size:13px;font-weight:580;
   background:var(--surface);border:1px solid var(--line);color:var(--ink-2);white-space:nowrap}
-.chip[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:var(--on-brand)}
-.tag{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;
-  padding:2px 8px;border-radius:999px;white-space:nowrap}
+.chip:hover{border-color:var(--ink-3)}
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--surface)}
+.tag{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:660;
+  padding:2px 9px;border-radius:999px;white-space:nowrap}
 .tag svg{width:11px;height:11px}
 .t-pos{background:var(--pos-bg);color:var(--pos)}
 .t-neg{background:var(--neg-bg);color:var(--neg)}
 .t-res{background:var(--res-bg);color:var(--res)}
-.t-com{background:var(--com-bg);color:var(--com)}
+.t-com{background:var(--brand-bg);color:var(--brand)}
 .t-rec{background:var(--rec-bg);color:var(--rec)}
 .t-mut{background:var(--surface-2);color:var(--ink-3)}
 
 /* botões */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:42px;padding:0 17px;
-  border-radius:var(--r);font-weight:680;font-size:14px;border:1px solid transparent}
+  border-radius:12px;font-weight:640;font-size:14px;border:1px solid transparent;letter-spacing:-.01em}
 .btn svg{width:16px;height:16px}
-.btn-primary{background:var(--brand);color:var(--on-brand)}
-.btn-primary:hover{background:var(--brand-2)}
-.btn-ghost{background:var(--surface);border-color:var(--line);color:var(--ink)}
+.btn-primary{background:var(--brand-f);color:var(--on-brand)}
+.btn-primary:hover{background:var(--brand-f2)}
+.btn-ghost{background:var(--surface);border-color:var(--line);color:var(--ink);box-shadow:var(--shadow)}
 .btn-ghost:hover{border-color:var(--ink-3)}
 .btn-danger{background:var(--neg-bg);color:var(--neg)}
 .btn-block{width:100%}
-.btn-sm{height:34px;padding:0 12px;font-size:13px}
+.btn-sm{height:36px;padding:0 13px;font-size:13px;border-radius:11px}
 .btn:disabled{opacity:.45;cursor:not-allowed}
 
 /* estados */
-.empty{text-align:center;padding:30px 18px}
-.empty-ic{width:46px;height:46px;border-radius:13px;background:var(--surface-2);display:grid;
-  place-items:center;margin:0 auto 11px;color:var(--ink-3)}
-.empty-ic svg{width:22px;height:22px}
-.empty h3{font-size:15px;font-weight:700;margin:0 0 4px}
-.empty p{font-size:13.5px;color:var(--ink-3);margin:0 auto;max-width:330px}
+.empty{text-align:center;padding:32px 18px}
+.empty-ic{width:52px;height:52px;border-radius:17px;background:var(--brand-bg);display:grid;
+  place-items:center;margin:0 auto 13px;color:var(--brand)}
+.empty-ic svg{width:23px;height:23px}
+.empty h3{font-size:16px;font-weight:700;margin:0 0 5px;letter-spacing:-.02em}
+.empty p{font-size:13.5px;color:var(--ink-3);margin:0 auto;max-width:340px}
 .empty .btn{margin-top:14px}
-.note{border-radius:var(--r);padding:11px 13px;font-size:13px;line-height:1.5;margin-top:12px}
+.note{border-radius:14px;padding:12px 14px;font-size:13px;line-height:1.5;margin-top:12px}
 .note b{font-weight:700}
 .note-res{background:var(--res-bg);color:var(--res)}
-.note-com{background:var(--com-bg);color:var(--com)}
+.note-com{background:var(--brand-bg);color:var(--brand)}
 .note-neg{background:var(--neg-bg);color:var(--neg)}
-.note-mut{background:var(--surface-2);color:var(--ink-2);border:1px solid var(--line)}
+.note-mut{background:var(--surface-2);color:var(--ink-2)}
 
 /* kv */
-.kv{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line-2);font-size:13.5px}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line-2);font-size:13.5px}
 .kv:last-child{border-bottom:0}
 .kv .k{color:var(--ink-2)}
-.kv .v{font-weight:650;text-align:right}
+.kv .v{font-weight:640;text-align:right}
 
-/* ---------------- painel lateral / modal ---------------- */
-.scrim{position:fixed;inset:0;z-index:100;background:rgba(10,16,20,.5);opacity:0;visibility:hidden;
+/* ---------------- painel / modal ---------------- */
+.scrim{position:fixed;inset:0;z-index:100;background:rgba(8,10,14,.5);opacity:0;visibility:hidden;
   transition:opacity .18s ease,visibility .18s;display:flex;align-items:flex-end;justify-content:center}
 .scrim.open{opacity:1;visibility:visible}
 .sheet{background:var(--surface);width:100%;max-width:560px;max-height:92vh;max-height:92dvh;
   overflow-y:auto;overscroll-behavior:contain;
-  border-radius:20px 20px 0 0;padding:6px 16px calc(20px + env(safe-area-inset-bottom));
+  border-radius:26px 26px 0 0;padding:6px 18px calc(20px + env(safe-area-inset-bottom));
   transform:translateY(12px);transition:transform .2s cubic-bezier(.2,.8,.3,1)}
 .scrim.open .sheet{transform:translateY(0)}
 @media (min-width:720px){
   .scrim{align-items:center}
-  .sheet{border-radius:16px;max-height:88vh;max-height:88dvh;padding:6px 22px 22px}
+  .sheet{border-radius:24px;max-height:88vh;max-height:88dvh;padding:8px 24px 24px;
+    border:1px solid var(--line);box-shadow:var(--shadow-lg)}
   .sheet.wide{max-width:760px}
 }
 .grabber{width:38px;height:4px;border-radius:99px;background:var(--line);margin:6px auto 10px}
 @media (min-width:720px){.grabber{display:none}}
-.sheet-head{display:flex;align-items:center;gap:10px;margin:4px 0 2px}
-.sheet-head h2{font-size:17px;font-weight:720;margin:0;letter-spacing:-.02em;flex:1}
+.sheet-head{display:flex;align-items:center;gap:10px;margin:6px 0 2px}
+.sheet-head h2{font-size:18px;font-weight:720;margin:0;letter-spacing:-.025em;flex:1}
 .sheet-actions{display:flex;gap:9px;margin-top:18px;position:sticky;bottom:0;z-index:3;
   background:var(--surface);padding:12px 0 2px;
-  box-shadow:0 -10px 14px -10px rgba(16,23,28,.18)}
-.sheet-actions .btn{flex:1;min-width:0}
+  box-shadow:0 -10px 14px -10px rgba(14,16,20,.16)}
+.sheet-actions .btn{flex:1;min-width:0;height:46px}
 @media (min-width:720px){.sheet-actions{box-shadow:none;padding-bottom:0}}
 
 /* ---------------- formulários ---------------- */
-.field{margin-top:13px}
-.field > label{display:block;font-size:12px;font-weight:680;color:var(--ink-2);margin-bottom:5px}
-.input{width:100%;height:46px;padding:0 13px;border-radius:var(--r);border:1px solid var(--line);
+.field{margin-top:14px}
+.field > label{display:block;font-size:12.5px;font-weight:600;color:var(--ink-2);margin-bottom:6px}
+.input{width:100%;height:46px;padding:0 14px;border-radius:12px;border:1px solid var(--line);
   background:var(--surface-2);outline:none;font-size:15px}
-textarea.input{height:auto;padding:12px 13px;resize:vertical;min-height:70px;line-height:1.45}
-.input:focus{border-color:var(--brand);background:var(--surface)}
+textarea.input{height:auto;padding:12px 14px;resize:vertical;min-height:70px;line-height:1.45}
+.input:focus{border-color:var(--brand);background:var(--surface);
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 16%,transparent)}
 select.input{appearance:none}
 .hint{font-size:11.5px;color:var(--ink-3);margin-top:5px;line-height:1.45}
-.money{height:60px;font-size:27px;font-weight:750;letter-spacing:-.03em;text-align:center;
-  font-variant-numeric:tabular-nums}
+.money{height:62px;font-size:28px;font-weight:740;letter-spacing:-.03em;text-align:center;
+  font-variant-numeric:tabular-nums;border-radius:16px}
 .row-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .row-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .row-2 > *,.row-3 > *{min-width:0}
@@ -393,46 +503,49 @@ select.input{appearance:none}
 .statrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .statrow > *{min-width:0}
 @media (max-width:559px){
-  .statrow{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .statrow{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px}
   .statrow > :last-child:nth-child(3){grid-column:1 / -1}
   .btnrow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
   .btnrow .btn{width:100%}
   .btnrow > .btn-block{grid-column:1 / -1}
 }
-.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;
-  background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r);padding:3px}
-.seg button{height:38px;border-radius:7px;font-size:13px;font-weight:650;color:var(--ink-2);
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:3px;
+  background:var(--surface-2);border-radius:13px;padding:4px}
+.seg button{height:38px;border-radius:10px;font-size:13px;font-weight:600;color:var(--ink-2);
   display:flex;align-items:center;justify-content:center;gap:5px}
 .seg button svg{width:14px;height:14px}
-.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
+.seg button[aria-pressed="true"]{background:var(--thumb);color:var(--ink);box-shadow:var(--shadow);font-weight:660}
 .seg.tipos{grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr))}
 @media (min-width:560px){.seg.tipos{grid-template-columns:repeat(5,minmax(0,1fr))}}
 .catgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:6px}
-.catbtn{display:flex;align-items:center;gap:7px;padding:9px;border-radius:9px;border:1px solid var(--line);
-  background:var(--surface-2);font-size:12.5px;font-weight:600;line-height:1.2;min-height:40px}
-.catbtn[aria-pressed="true"]{border-color:var(--ink);background:var(--surface);font-weight:700}
-.catbtn .sw{width:9px;height:9px;border-radius:3px;flex:none}
+.catbtn{display:flex;align-items:center;gap:7px;padding:9px 10px;border-radius:12px;border:1px solid transparent;
+  background:var(--surface-2);font-size:12.5px;font-weight:580;line-height:1.2;min-height:40px}
+.catbtn:hover{border-color:var(--line)}
+.catbtn[aria-pressed="true"]{border-color:var(--brand);background:var(--brand-bg);color:var(--brand);font-weight:680}
+.catbtn .sw{width:8px;height:8px;border-radius:50%;flex:none}
 .check{display:flex;align-items:flex-start;gap:9px;margin-top:12px;font-size:13px;color:var(--ink-2);cursor:pointer}
 .check input{width:19px;height:19px;margin:1px 0 0;accent-color:var(--brand);flex:none}
-.erros{background:var(--neg-bg);color:var(--neg);border-radius:var(--r);padding:10px 12px;
+.erros{background:var(--neg-bg);color:var(--neg);border-radius:14px;padding:11px 13px;
   font-size:13px;margin-top:12px}
 .erros ul{margin:0;padding-left:17px}
 .erros:empty{display:none}
 
 /* gráficos */
 .chart{width:100%;display:block}
-.chart text{font-size:10px;fill:var(--ink-3);font-weight:600}
+.chart text{font-size:10px;fill:var(--ink-3);font-weight:560}
 
-/* toast */
+/* aviso flutuante */
 .toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translate(-50%,10px);
-  z-index:200;background:var(--ink);color:var(--bg);padding:10px 17px;border-radius:999px;
-  font-size:13.5px;font-weight:620;box-shadow:var(--shadow-lg);opacity:0;visibility:hidden;
+  z-index:200;background:var(--ink);color:var(--surface);padding:11px 18px;border-radius:18px;
+  width:max-content;
+  font-size:13.5px;font-weight:600;box-shadow:var(--shadow-lg);opacity:0;visibility:hidden;
   transition:opacity .18s,transform .18s,visibility .18s;max-width:88vw;text-align:center}
 .toast.show{opacity:1;visibility:visible;transform:translate(-50%,0)}
 body:has(.scrim.open) .toast{bottom:auto;top:12px;transform:translate(-50%,-10px)}
 body:has(.scrim.open) .toast.show{transform:translate(-50%,0)}
 @media (min-width:1024px){.toast{bottom:28px}}
-.toast .undo{margin-left:10px;color:var(--brand-2);font-weight:750;text-decoration:underline}
+.toast .undo{margin-left:10px;color:#7fb0ff;font-weight:720;text-decoration:underline}
+:root[data-theme="dark"] .toast .undo{color:var(--brand)}
 
 .filtros-extra[hidden]{display:none}
 @media (min-width:1024px){
@@ -442,8 +555,6 @@ body:has(.scrim.open) .toast.show{transform:translate(-50%,0)}
 
 /* ---------------- acertos de celular ---------------- */
 @media (max-width:1023px){
-  /* a legenda do patrimônio em duas colunas: ocupava meia tela sozinha */
-  .comp-legend{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 12px}
   .leg .n{font-size:11.5px}
   .leg .v{font-size:14.5px}
   .btn-sm{height:auto;min-height:40px;padding:8px 12px;white-space:normal;line-height:1.25}
@@ -452,25 +563,32 @@ body:has(.scrim.open) .toast.show{transform:translate(-50%,0)}
   .chip{min-height:38px}
   .row-t,.row-s{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;
     -webkit-line-clamp:2;overflow:hidden}
-  .row{align-items:flex-start;padding:12px 13px}
-  .row-ic{margin-top:1px}
+  .row{padding:13px 14px}
   .row-v{align-self:center}
-  .ag-acao{width:66px;font-size:10.5px}
-  .ag-abrir{padding:12px 11px;gap:10px}
+  .ag-acao{height:40px;padding:0 12px 0 9px;font-size:12px}
+  .ag-abrir{padding:13px 8px 13px 13px;gap:11px}
+  .ag-row{padding-right:10px}
   .catgrid{grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:5px}
   .catbtn{min-height:40px;padding:8px;font-size:12px;gap:6px}
   .chart text{font-size:10.5px}
   .toast{font-size:14px;padding:12px 18px}
-  .toast .undo{padding:4px 0;display:inline-block}
+  .link{min-height:40px;margin-block:-11px}
+  .toast .undo{padding:6px 0 6px 10px;margin-left:0;display:inline-block}
 }
 @media (max-width:420px){
   .seg.tipos button svg{display:none}
+  .ag-resumo .ag-n{font-size:22px}
+}
+@media (max-width:359px){
+  .ag-row .row-ic{display:none}
+  .navbtn{font-size:10px}
+  .fab{width:54px;height:54px}
 }
 
 /* ---------- selo da nuvem ---------- */
-.nuvem-pill{display:inline-flex;align-items:center;gap:6px;max-width:100%;
-  padding:5px 10px 5px 8px;border-radius:999px;border:1px solid var(--line);
-  background:var(--surface);font-size:11.5px;font-weight:650;letter-spacing:-.005em;
+.nuvem-pill{display:inline-flex;align-items:center;gap:7px;max-width:100%;
+  padding:6px 11px 6px 9px;border-radius:999px;border:1px solid var(--line);
+  background:var(--surface);font-size:11.5px;font-weight:600;letter-spacing:-.005em;
   color:var(--ink-2);line-height:1.2;cursor:pointer}
 .nuvem-pill span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .nuvem-pill .dot{flex:none;width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.9}
@@ -482,20 +600,17 @@ body:has(.scrim.open) .toast.show{transform:translate(-50%,0)}
 .nuvem-pill.n-busy .dot{animation:pulso 1.3s ease-in-out infinite}
 @keyframes pulso{0%,100%{opacity:.35}50%{opacity:1}}
 .topbar-nuvem{flex:none;max-width:46vw}
-@media (max-width:1023px){
-  .nuvem-pill.n-quieto span{display:none}
-  .nuvem-pill.n-quieto{padding:0;border-radius:999px;
-    width:38px;height:38px;justify-content:center}
-  .nuvem-pill.n-quieto .dot{width:9px;height:9px}
-}
 @media (min-width:1024px){ .topbar-nuvem{display:none} }
-.side-foot .nuvem-pill{width:100%;justify-content:flex-start}
+.side-foot .nuvem-pill{width:100%;justify-content:flex-start;margin-top:10px;padding:9px 12px}
 @media (max-width:1023px){
   .nuvem-pill{padding:11px 13px;font-size:12px}
-  .link{min-height:40px;margin-block:-11px}
-  .navbtn{font-size:10.5px}
-  .toast .undo{padding:6px 0 6px 10px;margin-left:0}
-  .content{padding-bottom:126px}
+  .nuvem-pill.n-quieto span{display:none}
+  .nuvem-pill.n-quieto{padding:0;border-radius:999px;width:38px;height:38px;justify-content:center}
+  .nuvem-pill.n-quieto .dot{width:9px;height:9px}
+}
+@media (max-width:380px){
+  .topbar-nuvem .nuvem-pill span{display:none}
+  .topbar-nuvem .nuvem-pill{padding:0;border-radius:999px;width:38px;height:38px;justify-content:center}
 }
 
 </style>
@@ -1509,13 +1624,75 @@ var I = {
   hand:'<path d="M8 11V5.5a1.5 1.5 0 1 1 3 0V11"/><path d="M11 10.5V4.5a1.5 1.5 0 1 1 3 0V11"/><path d="M14 10.5V6.5a1.5 1.5 0 1 1 3 0V14c0 3.9-2.6 6.5-6 6.5S5 18.4 5 14.5v-2a1.5 1.5 0 0 1 3 0"/>',
   file:'<path d="M13 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9z"/><path d="M13 3v6h6"/>',
   wallet:'<path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H18v3"/><path d="M3 7.5V18a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-3"/><path d="M21 9.5h-4a2.5 2.5 0 0 0 0 5h4z"/>',
-  alert:'<path d="M12 8v5M12 16.5v.5"/><circle cx="12" cy="12" r="8.5"/>'
+  alert:'<path d="M12 8v5M12 16.5v.5"/><circle cx="12" cy="12" r="8.5"/>',
+  sol:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
+  lua:'<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
+  sobe:'<path d="M7 17L17 7M9 7h8v8"/>'
 };
 function ico(n, st){
   return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" ' +
     'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"' +
     (st ? ' style="'+st+'"' : '') + '>' + (I[n]||'') + '</svg>';
 }
+
+/* dinheiro em destaque: mesmo texto do fmt(), só que em três pesos */
+function grana(c, cls){
+  var m = /^(-?)R\$ (.*)(,\d\d)$/.exec(fmt(c));
+  if (!m) return '<span class="grana ' + (cls || '') + '">' + fmt(c) + '</span>';
+  return '<span class="grana ' + (cls || '') + '"><span class="g-rs">' + m[1] + 'R$</span> ' +
+    '<span class="g-int">' + m[2] + '</span><span class="g-ct">' + m[3] + '</span></span>';
+}
+
+/* ---------- tema: claro, escuro ou seguindo o aparelho ---------- */
+var TEMA_KEY = 'meudinheiro.tema';
+function temaSalvo(){
+  var t = null;
+  try { t = localStorage.getItem(TEMA_KEY); } catch(e){}
+  return (t === 'claro' || t === 'escuro') ? t : 'auto';
+}
+function temaEfetivo(){
+  var t = temaSalvo();
+  if (t !== 'auto') return t;
+  try { return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'escuro' : 'claro'; }
+  catch(e){ return 'claro'; }
+}
+function aplicarTema(){
+  var escuro = temaEfetivo() === 'escuro';
+  try {
+    document.documentElement.setAttribute('data-theme', escuro ? 'dark' : 'light');
+    var m = document.querySelector('meta[name="theme-color"]');
+    if (m) m.setAttribute('content', escuro ? '#0b0c0f' : '#f1f2f5');
+  } catch(e){}
+}
+function definirTema(t){
+  try {
+    if (t === 'auto') localStorage.removeItem(TEMA_KEY);
+    else localStorage.setItem(TEMA_KEY, t);
+  } catch(e){}
+  aplicarTema();
+}
+function seletorTema(){
+  var ef = temaEfetivo();
+  return '<span class="tema-seg" role="group" aria-label="Tema">' +
+    '<button data-act="tema" data-id="claro" aria-pressed="' + (ef === 'claro') + '" aria-label="Tema claro" title="Claro">' + ico('sol') + '</button>' +
+    '<button data-act="tema" data-id="escuro" aria-pressed="' + (ef === 'escuro') + '" aria-label="Tema escuro" title="Escuro">' + ico('lua') + '</button>' +
+  '</span>';
+}
+/* os botões de tema dentro de um painel aberto não passam pelo render() */
+function pintarTema(){
+  var bs = document.querySelectorAll('[data-act="tema"]');
+  for (var i = 0; i < bs.length; i++) {
+    var id = bs[i].getAttribute('data-id');
+    var tres = bs[i].parentNode && bs[i].parentNode.hasAttribute('data-tema3');
+    bs[i].setAttribute('aria-pressed', String(tres ? temaSalvo() === id : temaEfetivo() === id));
+  }
+}
+try {
+  var mqEscuro = window.matchMedia('(prefers-color-scheme: dark)');
+  var aoMudarSistema = function(){ if (temaSalvo() === 'auto') { aplicarTema(); render(); } };
+  if (mqEscuro.addEventListener) mqEscuro.addEventListener('change', aoMudarSistema);
+  else if (mqEscuro.addListener) mqEscuro.addListener(aoMudarSistema);
+} catch(e){}
 
 /* ---------- avisos ---------- */
 var toastT = null, snapshot = null;
@@ -1607,7 +1784,10 @@ function menuMais(){
           '<span class="row-mid"><span class="row-t">' + t.nome + '</span></span>' +
           ico('right','width:16px;height:16px;color:var(--ink-3)') + '</button>';
       }).join('') +
-    '</div>'
+    '</div>' +
+    '<div class="kv" style="align-items:center;margin-top:14px;padding:4px 2px 0;border:0">' +
+      '<span class="k" style="display:flex;align-items:center;gap:9px">' +
+        ico('sol','width:16px;height:16px') + 'Tema</span>' + seletorTema() + '</div>'
   );
 }
 
@@ -1616,8 +1796,11 @@ function seletorMes(){
   var ehAtual = UI.mes === F.mesAtual();
   return '<div class="selmes">' +
     '<button class="iconbtn seta" data-act="mes" data-id="-1" aria-label="Mês anterior">' + ico('left') + '</button>' +
-    '<span class="num rotulo">' + F.mesLabel(UI.mes) + '</span>' +
     '<button class="iconbtn seta" data-act="mes" data-id="1" aria-label="Próximo mês">' + ico('right') + '</button>' +
+    (function(){
+      var p = F.mesLabel(UI.mes).split(' de ');
+      return '<span class="num rotulo"><b>' + p[0].charAt(0).toUpperCase() + p[0].slice(1) + '</b> ' + (p[1] || '') + '</span>';
+    })() +
     (ehAtual ? '' : '<button class="btn btn-sm btn-ghost" style="margin-left:2px" data-act="mes-hoje">Hoje</button>') +
   '</div>';
 }
@@ -1636,24 +1819,31 @@ function render(){
 
   var ind = F.indicadores();
 
+  function linkLateral(t){
+    return '<button class="side-link" data-act="ir" data-id="' + t.id + '"' +
+      (UI.tela === t.id ? ' aria-current="page"' : '') + '>' + ico(t.ic) + '<span>' + t.nome + '</span></button>';
+  }
   var lateral =
     '<aside class="side">' +
-      '<div class="side-brand"><span class="logo">R$</span><b>Meu dinheiro</b></div>' +
+      '<div class="side-brand"><span class="logo">R$</span>' +
+        '<span><b>Meu dinheiro</b><small>Controle pessoal</small></span></div>' +
+      '<div class="side-sec">Menu</div>' +
       '<nav class="side-nav">' +
-        TELAS.map(function(t){
-          return '<button class="side-link" data-act="ir" data-id="' + t.id + '"' +
-            (UI.tela === t.id ? ' aria-current="page"' : '') + '>' + ico(t.ic) + '<span>' + t.nome + '</span></button>';
-        }).join('') +
+        TELAS.filter(function(t){ return t.mob; }).map(linkLateral).join('') +
+      '</nav>' +
+      '<div class="side-sec">Organizar</div>' +
+      '<nav class="side-nav">' +
+        TELAS.filter(function(t){ return !t.mob; }).map(linkLateral).join('') +
       '</nav>' +
       '<div class="side-foot">' +
-        '<button class="btn btn-primary btn-block" data-act="novo">' + ico('plus') + ' Novo lançamento</button>' +
-        '<div style="margin-top:10px">' + nuvemPill() + '</div>' +
-        '<div class="side-total" style="margin-top:12px">' +
-          '<div class="eyebrow">Patrimônio</div>' +
-          '<div class="v num">' + fmt(ind.patrimonio) + '</div>' +
+        '<div class="side-total">' +
+          '<div style="font-size:12px;font-weight:560;color:var(--ink-2)">Patrimônio</div>' +
+          '<div class="v">' + grana(ind.patrimonio) + '</div>' +
           '<div style="font-size:11.5px;color:var(--ink-3);margin-top:4px">' +
             'disponível <b class="num">' + fmt(ind.disponivel) + '</b></div>' +
         '</div>' +
+        nuvemPill() +
+        '<div class="side-tema"><span>' + ico('sol') + 'Tema</span>' + seletorTema() + '</div>' +
       '</div>' +
     '</aside>';
 
@@ -1664,9 +1854,11 @@ function render(){
         (t.curto || t.nome) + '</span></button>';
     }).join('') +
     '<button class="navbtn" data-act="mais"' +
-      (['contas','pend','rel','config'].indexOf(UI.tela) >= 0 ? ' aria-current="page"' : '') + '>' +
+      (['contas','cartoes','rel','config'].indexOf(UI.tela) >= 0 ? ' aria-current="page"' : '') + '>' +
       ico('mais') + '<span>Mais</span></button>' +
-  '</div></nav>';
+  '</div>' +
+  '<button class="fab" data-act="novo" aria-label="Novo lançamento">' + ico('plus') + '</button>' +
+  '</nav>';
 
   document.getElementById('app').innerHTML =
     '<div class="app">' + lateral +
@@ -1675,32 +1867,13 @@ function render(){
           '<span class="logo logo-mobile">R$</span>' +
           '<h1>' + nomeTela(UI.tela) + '</h1>' +
           '<span class="topbar-nuvem">' + nuvemPill() + '</span>' +
-          (UI.tela === 'config' ? '' :
-            '<button class="iconbtn" data-act="novo" aria-label="Novo lançamento" style="display:none">' + ico('plus') + '</button>') +
+          '<button class="btn btn-primary top-add" data-act="novo">' + ico('plus') + ' Adicionar</button>' +
         '</div></header>' +
         '<main class="content">' + avisoArmazenamento() + corpo + '</main>' +
       '</div>' +
     '</div>' +
-    '<button class="fab" data-act="novo" aria-label="Novo lançamento">' + ico('plus') + '</button>' +
     botnav;
 }
-
-/* o botão + sai da frente enquanto a pessoa desce a tela */
-(function(){
-  var ultimoY = 0, voltaT = null;
-  try {
-    window.addEventListener('scroll', function(){
-      var f = document.querySelector('.fab');
-      if (!f) return;
-      var y = window.scrollY || document.documentElement.scrollTop || 0;
-      if (y > ultimoY + 6 && y > 140) f.classList.add('oculto');
-      else if (y < ultimoY - 6) f.classList.remove('oculto');
-      ultimoY = y;
-      clearTimeout(voltaT);
-      voltaT = setTimeout(function(){ f.classList.remove('oculto'); }, 800);
-    }, { passive:true });
-  } catch(e){}
-})();
 
 function avisoArmazenamento(){
   var out = '';
@@ -1727,10 +1900,10 @@ function fimMes(mk){ return F.fimDoMes(mk); }
 /* ---------- componentes reaproveitados ---------- */
 function barraComposicao(ind){
   var partes = [
-    { n:'Disponível',   v:Math.max(0, ind.disponivel), c:'var(--pos)', t:'pos', tela:'visao' },
-    { n:'Reservado',    v:ind.reservado,               c:'var(--res)', t:'res', tela:'metas' },
-    { n:'Comprometido', v:ind.comprometido,            c:'var(--com)', t:'com', tela:'cartoes' },
-    { n:'Devo a pessoas', v:ind.aPagarPessoas,         c:'var(--neg)', t:'neg', tela:'pend' }
+    { n:'Disponível',   v:Math.max(0, ind.disponivel), c:'var(--pos-f)', t:'pos', tela:'visao' },
+    { n:'Reservado',    v:ind.reservado,               c:'var(--res-f)', t:'res', tela:'metas' },
+    { n:'Comprometido', v:ind.comprometido,            c:'var(--com-f)', t:'com', tela:'cartoes' },
+    { n:'Devo a pessoas', v:ind.aPagarPessoas,         c:'var(--neg-f)', t:'neg', tela:'pend' }
   ].filter(function(p){ return p.v > 0; });
   var soma = partes.reduce(function(s,p){ return s + p.v; }, 0) || 1;
   /* a barra é desenho: quem recebe o toque é a legenda, que tem rótulo e tamanho de dedo */
@@ -1740,12 +1913,19 @@ function barraComposicao(ind){
   }).join('');
   var legenda = partes.map(function(p){
     return '<button class="leg" data-act="ir" data-id="' + p.tela + '">' +
-      '<span class="sw" style="background:' + p.c + '"></span>' +
-      '<span><span class="n">' + p.n + '</span><span class="v num ' + p.t + '">' + fmt(p.v) + '</span></span></button>';
+      '<span class="n"><span class="sw" style="background:' + p.c + '"></span>' + p.n + '</span>' +
+      '<span class="v num">' + fmt(p.v) + '<span class="p">' + Math.round(p.v/soma*100) + '%</span></span></button>';
   }).join('');
   return { barra: segs ? '<div class="comp" role="img" aria-label="' +
              esc(partes.map(function(p){ return p.n + ' ' + fmt(p.v); }).join(', ')) + '">' + segs + '</div>' : '',
            legenda: legenda ? '<div class="comp-legend">' + legenda + '</div>' : '' };
+}
+
+/* topo de tela no padrão novo: título, selo com ícone e o número em destaque */
+function heroTopo(titulo, valor, icone, tom){
+  return '<div class="hero-top"><div class="hero-t">' + titulo + '</div>' +
+      '<span class="card-ic' + (tom ? ' i-' + tom : '') + '">' + ico(icone) + '</span></div>' +
+    '<div class="hero-v" style="margin-top:2px">' + grana(valor) + '</div>';
 }
 
 function rowMov(m, comData){
@@ -1765,7 +1945,7 @@ function descreveMov(m){
     case 'receita':
       c = F.categoria('receita', m.categoria);
       return { titulo:m.descricao || c.nome, sub:['Receita', c.nome, nomeConta(m.contaId)].filter(Boolean).join(' · '),
-               cor:'var(--pos)', corValor:'var(--pos)', sinal:'+ ', ic:ico('up','width:15px;height:15px') };
+               cor:'var(--pos-f)', corValor:'var(--pos)', sinal:'+ ', ic:ico('up','width:15px;height:15px') };
     case 'despesa':
       c = F.categoria('despesa', m.categoria);
       var ondePag = m.cartaoId ? nomeCartao(m.cartaoId) + (m.parcelas > 1 ? ' · ' + m.parcelas + 'x' : '') : nomeConta(m.contaId);
@@ -1773,30 +1953,30 @@ function descreveMov(m){
                cor:c.cor, corValor:'var(--ink)', sinal:'− ', ic:esc(iniciais(c.nome)) };
     case 'transferencia':
       return { titulo:m.descricao || 'Transferência', sub:'Entre contas · ' + nomeConta(m.contaOrigemId) + ' → ' + nomeConta(m.contaDestinoId),
-               cor:'var(--rec)', corValor:'var(--rec)', sinal:'⇄ ', ic:ico('swap','width:15px;height:15px') };
+               cor:'var(--rec-f)', corValor:'var(--rec)', sinal:'⇄ ', ic:ico('swap','width:15px;height:15px') };
     case 'emprestimo_concedido':
       nome = nomePessoa(m.emprestimoId);
       return { titulo:m.descricao || ('Emprestei para ' + nome), sub:'Empréstimo · ' + (m.contaId ? 'saiu de ' + nomeConta(m.contaId) : 'sem conta vinculada'),
-               cor:'var(--rec)', corValor:'var(--ink)', sinal:'− ', ic:ico('hand','width:15px;height:15px') };
+               cor:'var(--rec-f)', corValor:'var(--ink)', sinal:'− ', ic:ico('hand','width:15px;height:15px') };
     case 'recebimento_emprestimo':
       nome = nomePessoa(m.emprestimoId);
       return { titulo:m.descricao || (nome + ' devolveu'), sub:'Devolução · ' + (m.contaId ? 'entrou em ' + nomeConta(m.contaId) : 'sem conta vinculada'),
-               cor:'var(--rec)', corValor:'var(--rec)', sinal:'+ ', ic:ico('hand','width:15px;height:15px') };
+               cor:'var(--rec-f)', corValor:'var(--rec)', sinal:'+ ', ic:ico('hand','width:15px;height:15px') };
     case 'emprestimo_obtido':
       nome = nomePessoa(m.emprestimoId);
       return { titulo:m.descricao || ('Peguei com ' + nome), sub:'Dívida · ' + (m.contaId ? 'entrou em ' + nomeConta(m.contaId) : 'sem conta vinculada'),
-               cor:'var(--neg)', corValor:'var(--neg)', sinal:'+ ', ic:ico('hand','width:15px;height:15px') };
+               cor:'var(--neg-f)', corValor:'var(--neg)', sinal:'+ ', ic:ico('hand','width:15px;height:15px') };
     case 'pagamento_emprestimo':
       nome = nomePessoa(m.emprestimoId);
       return { titulo:m.descricao || ('Devolvi para ' + nome), sub:'Pagamento de dívida · ' + (m.contaId ? 'saiu de ' + nomeConta(m.contaId) : 'sem conta vinculada'),
-               cor:'var(--neg)', corValor:'var(--ink)', sinal:'− ', ic:ico('hand','width:15px;height:15px') };
+               cor:'var(--neg-f)', corValor:'var(--ink)', sinal:'− ', ic:ico('hand','width:15px;height:15px') };
     case 'perda_emprestimo':
       nome = nomePessoa(m.emprestimoId);
       return { titulo:m.descricao || ('Perda — ' + nome), sub:'Empréstimo dado como perdido · vira despesa',
-               cor:'var(--neg)', corValor:'var(--ink)', sinal:'− ', ic:ico('alert','width:15px;height:15px') };
+               cor:'var(--neg-f)', corValor:'var(--ink)', sinal:'− ', ic:ico('alert','width:15px;height:15px') };
     case 'pagamento_fatura':
       return { titulo:m.descricao || ('Fatura ' + nomeCartao(m.cartaoId)), sub:'Pagamento de fatura · ' + F.mesLabel(m.competencia || '') + ' · ' + nomeConta(m.contaId),
-               cor:'var(--com)', corValor:'var(--com)', sinal:'− ', ic:ico('cartao','width:15px;height:15px') };
+               cor:'var(--com-f)', corValor:'var(--com)', sinal:'− ', ic:ico('cartao','width:15px;height:15px') };
     case 'ajuste':
       return { titulo:m.descricao || 'Ajuste de saldo', sub:'Correção · ' + nomeConta(m.contaId),
                cor:'var(--ink-3)', corValor:'var(--ink-2)', sinal:m.valor >= 0 ? '+ ' : '', ic:ico('edit','width:15px;height:15px') };
@@ -1835,7 +2015,7 @@ function proximosCompromissos(limite){
 }
 function rowCompromisso(x){
   var atrasado = x.tipo !== 'reposicao' && x.data < F.hojeISO();
-  var cores = { despesa:'var(--com)', receita:'var(--pos)', fatura:'var(--com)', reposicao:'var(--res)' };
+  var cores = { despesa:'var(--com-f)', receita:'var(--pos-f)', fatura:'var(--com-f)', reposicao:'var(--res-f)' };
   var dias = F.diasEntre(F.hojeISO(), x.data);
   var quando = x.tipo === 'reposicao' ? 'sem prazo'
              : atrasado ? 'venceu há ' + Math.abs(dias) + (Math.abs(dias)===1?' dia':' dias')
@@ -1918,14 +2098,23 @@ function telaVisao(){
   }
 
   var comp = barraComposicao(ind);
+  var fatia = ind.patrimonio > 0 ? Math.round(Math.max(0, ind.disponivel) / ind.patrimonio * 100) : 0;
   var hero =
     '<section class="hero">' +
-      '<div class="eyebrow">Disponível para gastar</div>' +
-      '<div class="hero-v num" style="color:' + (ind.disponivel >= 0 ? 'var(--pos)' : 'var(--neg)') + '">' +
-        fmt(ind.disponivel) + '</div>' +
-      '<div style="font-size:12.5px;color:var(--ink-3);margin-top:5px">' +
-        'de <b class="num" style="color:var(--ink-2)">' + fmt(ind.patrimonio) + '</b> que você tem em ' +
-        D.contas.length + (D.contas.length === 1 ? ' conta' : ' contas') + '</div>' +
+      '<div class="hero-top">' +
+        '<div class="hero-t">Disponível para gastar</div>' +
+        '<span class="card-ic' + (ind.disponivel >= 0 ? '' : ' i-res') + '">' + ico('wallet') + '</span>' +
+      '</div>' +
+      '<div class="hero-linha">' +
+        '<div class="hero-v' + (ind.disponivel < 0 ? ' neg' : '') + '">' + grana(ind.disponivel) + '</div>' +
+        '<div class="hero-nota">' +
+          (ind.disponivel >= 0
+            ? '<b>' + ico('sobe') + fatia + '% do que você tem está livre</b>'
+            : '<b class="neg">' + ico('alert') + 'os compromissos passam do saldo</b>') +
+          'de <span class="num" style="color:var(--ink-2);font-weight:600">' + fmt(ind.patrimonio) + '</span> em ' +
+          D.contas.length + (D.contas.length === 1 ? ' conta' : ' contas') +
+        '</div>' +
+      '</div>' +
       comp.barra + comp.legenda +
       (ind.disponivel < 0
         ? '<div class="note note-neg">' + ico('alert','width:13px;height:13px;vertical-align:-2px') +
@@ -1944,16 +2133,16 @@ function telaVisao(){
       '<div class="card-head"><h2>Movimento de ' + F.mesLabel(UI.mes) + '</h2>' +
         '<button class="link" data-act="ir" data-id="mov">Ver extrato</button></div>' +
       '<div class="statrow">' +
-        '<div><div class="eyebrow">Entrou</div>' +
-          '<div class="num pos" style="font-size:19px;font-weight:720">' + fmt(r.totalReceitas) + '</div></div>' +
-        '<div><div class="eyebrow">Saiu</div>' +
-          '<div class="num neg" style="font-size:19px;font-weight:720">' + fmt(r.totalDespesas) + '</div></div>' +
-        '<div><div class="eyebrow">Sobrou</div>' +
-          '<div class="num" style="font-size:19px;font-weight:720;color:' + (r.saldo >= 0 ? 'var(--ink)' : 'var(--neg)') + '">' + fmt(r.saldo) + '</div></div>' +
+        '<div><div class="rot">Entrou</div>' +
+          '<div class="pos mes-n">' + grana(r.totalReceitas) + '</div></div>' +
+        '<div><div class="rot">Saiu</div>' +
+          '<div class="neg mes-n">' + grana(r.totalDespesas) + '</div></div>' +
+        '<div><div class="rot">Sobrou</div>' +
+          '<div class="mes-n' + (r.saldo >= 0 ? '' : ' neg') + '">' + grana(r.saldo) + '</div></div>' +
       '</div>' +
       '<div class="minibars" style="margin-top:12px">' +
-        '<span style="width:' + (r.totalReceitas/maxM*50).toFixed(1) + '%;background:var(--pos)"></span>' +
-        '<span style="width:' + (r.totalDespesas/maxM*50).toFixed(1) + '%;background:var(--neg)"></span>' +
+        '<span style="width:' + (r.totalReceitas/maxM*50).toFixed(1) + '%;background:var(--pos-f)"></span>' +
+        '<span style="width:' + (r.totalDespesas/maxM*50).toFixed(1) + '%;background:var(--neg-f)"></span>' +
       '</div>' +
       (r.totalDespesas
         ? '<div style="margin-top:14px">' + topCategorias(r.despesas, r.totalDespesas, 4) + '</div>'
@@ -1980,7 +2169,7 @@ function telaVisao(){
               '<span style="font-size:13.5px;font-weight:650">' + esc(m.nome) + '</span>' +
               '<span class="num res" style="font-size:12.5px;font-weight:700">' +
                 (p.semAlvo ? fmt(p.acumulado) : Math.floor(p.percentual) + '%') + '</span></div>' +
-            (p.semAlvo ? '' : '<div class="bar"><span style="width:' + p.percentual.toFixed(1) + '%;background:var(--res)"></span></div>') +
+            (p.semAlvo ? '' : '<div class="bar"><span style="width:' + p.percentual.toFixed(1) + '%;background:var(--res-f)"></span></div>') +
             '<div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--ink-3);margin-top:5px">' +
               '<span class="num">' + fmt(p.acumulado) + (p.semAlvo ? ' guardados' : ' de ' + fmt(p.alvo)) + '</span>' +
               (p.porMes ? '<span class="num">guarde ' + fmt(p.porMes) + '/mês</span>' : '') +
@@ -2033,7 +2222,7 @@ function linhaConta(c){
   var m = F.metaDaConta(c.id);
   var rotulo = { corrente:'conta do dia a dia', reserva:'reserva', investimento:'investimento' }[c.tipo];
   return '<button class="row" data-act="conta-abrir" data-id="' + c.id + '">' +
-    '<span class="row-ic" style="background:' + (c.cor||'var(--rec)') + '">' + esc(iniciais(c.nome)) + '</span>' +
+    '<span class="row-ic" style="background:' + (c.cor||'var(--rec-f)') + '">' + esc(iniciais(c.nome)) + '</span>' +
     '<span class="row-mid"><span class="row-t">' + esc(c.nome) +
       (c.tipo !== 'corrente' ? ' <span class="tag t-res">' + rotulo + '</span>' : '') + '</span>' +
     '<span class="row-s">' + (m ? 'meta: ' + esc(m.nome) : rotulo) + '</span></span>' +
@@ -2194,12 +2383,11 @@ function telaContas(){
   if (!D.contas.length) return vazio('conta','Nenhuma conta','Cadastre onde seu dinheiro fica.','conta-nova','Cadastrar conta');
 
   return '<section class="hero">' +
-      '<div class="eyebrow">Somando todas as contas</div>' +
-      '<div class="hero-v num">' + fmt(total) + '</div>' +
+      heroTopo('Somando todas as contas', total, 'wallet') +
     '</section>' +
     '<div class="btnrow" style="margin-top:14px">' +
       '<button class="btn btn-primary" data-act="conta-nova">' + ico('plus') + ' Nova conta</button>' +
-      '<button class="btn btn-ghost" data-act="novo-transferencia">' + ico('swap') + ' Transferir entre contas</button>' +
+      '<button class="btn btn-ghost" data-act="novo-transferencia">' + ico('swap') + ' Transferir</button>' +
     '</div>' +
     '<section class="card" style="margin-top:14px"><div class="rows">' +
       D.contas.map(linhaConta).join('') + '</div></section>' +
@@ -2258,9 +2446,8 @@ function telaCartoes(){
   var totalAberto = F.totalFaturasAbertas();
 
   return '<section class="hero">' +
-      '<div class="eyebrow">Faturas em aberto</div>' +
-      '<div class="hero-v num com">' + fmt(totalAberto) + '</div>' +
-      '<div style="font-size:12.5px;color:var(--ink-3);margin-top:5px">somando todas as faturas ainda não pagas</div>' +
+      heroTopo('Faturas em aberto', totalAberto, 'cartao') +
+      '<div style="font-size:12.5px;color:var(--ink-3);margin-top:6px">somando todas as faturas ainda não pagas</div>' +
     '</section>' +
     '<button class="btn btn-primary" style="margin-top:14px" data-act="cartao-novo">' + ico('plus') + ' Novo cartão</button>' +
     D.cartoes.map(function(c){
@@ -2269,10 +2456,21 @@ function telaCartoes(){
       var abertas = F.faturasAbertas(c.id);
       var usado = F.limiteUsado(c.id);
       var pc = c.limite > 0 ? Math.min(100, usado/c.limite*100) : 0;
-      return '<section class="card">' +
+      return '<section class="card cartao-bloco">' +
+        '<button class="cc" style="--cc:' + (c.cor || '#1f2430') + '" data-act="cartao-abrir" data-id="' + c.id +
+            '" aria-label="Ver faturas de ' + esc(c.nome) + '">' +
+          '<span class="cc-topo"><b>' + esc(c.nome) + '</b>' +
+            '<span class="cc-estado">' + (abertas.length ? 'Aberta' : 'Em dia') + '</span></span>' +
+          '<span class="cc-chip"></span>' +
+          '<span class="cc-base">' +
+            '<span><small>Vence</small><b class="num">dia ' + (c.diaVencimento || '—') + '</b></span>' +
+            (c.limite ? '<span style="text-align:right"><small>Limite livre</small><b class="num">' +
+              fmt(Math.max(0, c.limite - usado)) + '</b></span>' : '') +
+          '</span>' +
+        '</button>' +
+        '<div class="cartao-info">' +
         '<div class="card-head">' +
-          '<span class="row-ic" style="background:' + (c.cor||'var(--com)') + '">' + ico('cartao','width:15px;height:15px') + '</span>' +
-          '<h2 style="font-size:15px">' + esc(c.nome) + '</h2>' +
+          '<h2 style="font-size:16px">' + esc(c.nome) + '</h2>' +
           '<button class="iconbtn" data-act="cartao-editar" data-id="' + c.id + '" aria-label="Editar cartão">' + ico('edit') + '</button>' +
         '</div>' +
         '<div class="statrow">' +
@@ -2294,7 +2492,7 @@ function telaCartoes(){
             '<div style="font-size:11.5px;color:var(--ink-3)">' + abertas.length + ' fatura(s)</div></div>' +
         '</div>' +
         (c.limite ? '<div style="margin-top:12px"><div class="bar"><span style="width:' + pc.toFixed(1) +
-          '%;background:' + (pc > 85 ? 'var(--neg)' : 'var(--com)') + '"></span></div>' +
+          '%;background:' + (pc > 85 ? 'var(--neg-f)' : 'var(--com-f)') + '"></span></div>' +
           '<div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--ink-3);margin-top:4px">' +
             '<span class="num">usado ' + fmt(usado) + '</span><span class="num">limite ' + fmt(c.limite) + '</span></div></div>' : '') +
         '<div class="btnrow" style="margin-top:13px">' +
@@ -2305,6 +2503,7 @@ function telaCartoes(){
               '" data-id2="' + abertas[0].competencia + '">Pagar fatura de ' +
               F.mesLabel(abertas[0].competencia, true) + '</button>'
             : '') +
+        '</div>' +
         '</div>' +
       '</section>';
     }).join('');
@@ -2389,7 +2588,7 @@ function blocoNiveis(){
           '<span style="font-weight:620">' + esc(c.nome) + '</span>' +
           '<span class="num">' + fmt(nv.saldo) + ' <span class="mut">de ' + fmt(nv.nivel) + '</span></span></div>' +
         '<div class="bar"><span style="width:' + pc.toFixed(1) + '%;background:' +
-          (nv.falta ? 'var(--res)' : 'var(--pos)') + '"></span></div>' +
+          (nv.falta ? 'var(--res-f)' : 'var(--pos-f)') + '"></span></div>' +
         '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:7px">' +
           '<span style="font-size:11.5px;color:' + (nv.falta?'var(--neg)':'var(--ink-3)') + '">' +
             (nv.falta ? 'faltam ' + fmt(nv.falta) + ' para voltar ao patamar' : 'no patamar — qualquer depósito acima disso levanta o nível') + '</span>' +
@@ -2425,7 +2624,7 @@ function itensAgenda(){
     F.faturasAbertas(c.id).forEach(function(f){
       out.push({ fluxo:'sai', data:f.vencimento, tipo:'fatura',
         titulo:'Fatura ' + c.nome, sub:'de ' + F.mesLabel(f.competencia, true),
-        valor:f.aberto, cor:(c.cor || 'var(--com)'), ic:'cartao',
+        valor:f.aberto, cor:(c.cor ||'var(--com-f)'), ic:'cartao',
         abrir:{ act:'fatura-abrir', id:c.id, id2:f.competencia },
         acao:{ act:'fatura-pagar', id:c.id, id2:f.competencia, rotulo:'Pagar' } });
     });
@@ -2438,7 +2637,7 @@ function itensAgenda(){
     if (p.repete === 'mensal') tags.push({ t:'todo mês', cls:'t-mut' });
     out.push({ fluxo: entra ? 'entra' : 'sai', data:p.vencimento, tipo:'previsto', tags:tags,
       titulo:p.descricao || p.categoria || 'Conta prevista', sub:p.categoria || '',
-      valor:p.valor, cor: entra ? 'var(--pos)' : 'var(--com)', ic: entra ? 'up' : 'pend',
+      valor:p.valor, cor: entra ? 'var(--pos-f)' : 'var(--com-f)', ic: entra ? 'up' : 'pend',
       abrir:{ act:'prev-det', id:p.id },
       acao:{ act:'prev-confirmar', id:p.id, rotulo: entra ? 'Recebi' : 'Paguei' } });
   });
@@ -2448,7 +2647,7 @@ function itensAgenda(){
     if (!s) return;
     out.push({ fluxo:'sai', data:e.prazo || '', semData:!e.prazo, tipo:'divida',
       titulo:'Devo a ' + e.pessoa, sub:(e.descricao || 'sem motivo anotado') + jaAbatido(e, s, 'paguei'),
-      valor:s, cor:'var(--neg)', ic:'hand',
+      valor:s, cor:'var(--neg-f)', ic:'hand',
       abrir:{ act:'emp-det', id:e.id },
       acao:{ act:'emp-baixa', id:e.id, rotulo:'Paguei' } });
   });
@@ -2457,7 +2656,7 @@ function itensAgenda(){
     var nv = F.nivelConta(c);
     out.push({ fluxo:'sai', data:'', semData:true, tipo:'reposicao',
       titulo:'Repor ' + c.nome, sub:'reserva abaixo do patamar',
-      valor:nv.falta, cor:'var(--res)', ic:'swap',
+      valor:nv.falta, cor:'var(--res-f)', ic:'swap',
       abrir:{ act:'conta-nivel', id:c.id },
       acao:{ act:'repor-conta', id:c.id, rotulo:'Repor' } });
   });
@@ -2467,7 +2666,7 @@ function itensAgenda(){
     if (!s) return;
     out.push({ fluxo:'entra', data:e.prazo || '', semData:!e.prazo, tipo:'receber',
       titulo:e.pessoa, sub:(e.descricao || 'sem motivo anotado') + jaAbatido(e, s, 'devolveu'),
-      valor:s, cor:'var(--rec)', ic:'hand',
+      valor:s, cor:'var(--rec-f)', ic:'hand',
       abrir:{ act:'emp-det', id:e.id },
       acao:{ act:'emp-baixa', id:e.id, rotulo:'Recebi' } });
   });
@@ -2577,17 +2776,16 @@ function telaAgenda(){
     '<div class="ag-mes">' + seletorMes() + '</div>' +
     '<section class="card ag-resumo">' +
       '<div class="statrow">' +
-        '<div><div class="eyebrow">Vai sair</div>' +
-          '<div class="num com ag-n">' + fmt(totalSai) + '</div>' +
+        '<div><div class="rot">Vai sair</div>' +
+          '<div class="ag-n">' + grana(totalSai) + '</div>' +
           '<div class="hint">em ' + esc(mesCurto) + (porTipo.reposicao > 0
             ? ', com o que falta repor' : ', contas e faturas') + '</div></div>' +
-        '<div><div class="eyebrow">Vai entrar</div>' +
-          '<div class="num pos ag-n">' + fmt(totalEntra) + '</div>' +
+        '<div><div class="rot">Vai entrar</div>' +
+          '<div class="ag-n pos">' + grana(totalEntra) + '</div>' +
           '<div class="hint">em ' + esc(mesCurto) + (entra.length > entraNoMes.length
             ? ', só o que tem data' : '') + '</div></div>' +
-        '<div><div class="eyebrow">Disponível hoje</div>' +
-          '<div class="num ag-n" style="color:' + (ind.disponivel >= 0 ? 'var(--ink)' : 'var(--neg)') + '">' +
-            fmt(ind.disponivel) + '</div>' +
+        '<div><div class="rot">Disponível hoje</div>' +
+          '<div class="ag-n' + (ind.disponivel >= 0 ? '' : ' neg') + '">' + grana(ind.disponivel) + '</div>' +
           '<div class="hint">descontando tudo que vai sair</div></div>' +
       '</div>' +
       (composicao ? '<div class="ag-composicao">' + composicao + '</div>' : '') +
@@ -2631,7 +2829,7 @@ function telaAgenda(){
       (fechados.length
         ? '<div class="rows">' + fechados.map(function(e){
             return '<button class="row" data-act="emp-det" data-id="' + e.id + '">' +
-              '<span class="row-ic" style="background:var(--pos)">' + ico('check','width:15px;height:15px') + '</span>' +
+              '<span class="row-ic" style="background:var(--pos-f)">' + ico('check','width:15px;height:15px') + '</span>' +
               '<span class="row-mid"><span class="row-t">' + esc(e.pessoa) + '</span>' +
               '<span class="row-s">' + esc(e.descricao || 'sem motivo anotado') + '</span></span>' +
               '<span class="row-v num pos">quitado</span></button>';
@@ -2668,12 +2866,11 @@ function telaMetas(){
   var comProj = total + proj;
 
   return '<section class="hero">' +
-      '<div class="eyebrow">Reservado nas metas</div>' +
-      '<div class="hero-v num res">' + fmt(total) + '</div>' +
+      heroTopo('Reservado nas metas', total, 'meta', 'res') +
       '<div style="font-size:12.5px;color:var(--ink-3);margin-top:5px">' +
         'continua sendo seu patrimônio — só não entra no disponível do dia a dia</div>' +
       (alvo ? '<div class="bar" style="margin-top:14px;height:9px">' +
-          '<span style="width:' + Math.min(100, total/alvo*100).toFixed(1) + '%;background:var(--res)"></span>' +
+          '<span style="width:' + Math.min(100, total/alvo*100).toFixed(1) + '%;background:var(--res-f)"></span>' +
           (proj ? '<span class="proj" style="width:' +
             Math.max(0, Math.min(100 - total/alvo*100, proj/alvo*100)).toFixed(1) + '%"></span>' : '') +
         '</div>' +
@@ -2686,7 +2883,7 @@ function telaMetas(){
             '<span style="flex:1;min-width:200px">' + ico('hand','width:13px;height:13px;vertical-align:-2px') +
             ' Você tem <b>' + fmt(F.totalAReceber()) + '</b> a receber de outras pessoas. ' +
             'Quer ver onde a meta chegaria se todos pagassem?</span>' +
-            '<button class="btn btn-sm" style="background:var(--rec);color:var(--on-rec)" ' +
+            '<button class="btn btn-sm" style="background:var(--rec-f);color:var(--on-rec)" ' +
               'data-act="meta-receber" data-id="' + D.metas[0].id + '">Mostrar na meta</button>' +
           '</div>'
         : '') +
@@ -2715,7 +2912,7 @@ function telaMetas(){
           '</div>' +
           (p.semAlvo ? '' : '<div class="bar" style="margin-top:9px;height:9px">' +
             '<span style="width:' + p.percentual.toFixed(1) + '%;background:' +
-              (p.concluida ? 'var(--pos)' : 'var(--res)') + '"></span>' +
+              (p.concluida ? 'var(--pos-f)' : 'var(--res-f)') + '"></span>' +
             (p.aReceber ? '<span class="proj" style="width:' +
               Math.max(0, p.percentualComReceber - p.percentual).toFixed(1) + '%"></span>' : '') +
           '</div>') +
@@ -2812,14 +3009,14 @@ function telaRelatorios(){
   var barras = meses.map(function(x,i){
     var cx = g*i + g/2, bw = Math.min(22, g/3.2);
     var hr = (x.receitas/maxMes)*(base-topo2), hd = (x.despesas/maxMes)*(base-topo2);
-    return '<rect x="' + (cx-bw-2) + '" y="' + (base-hr) + '" width="' + bw + '" height="' + Math.max(hr,2) + '" rx="3" fill="var(--pos)"/>' +
-           '<rect x="' + (cx+2) + '" y="' + (base-hd) + '" width="' + bw + '" height="' + Math.max(hd,2) + '" rx="3" fill="var(--neg)"/>' +
+    return '<rect x="' + (cx-bw-2) + '" y="' + (base-hr) + '" width="' + bw + '" height="' + Math.max(hr,2) + '" rx="3" fill="var(--pos-f)"/>' +
+           '<rect x="' + (cx+2) + '" y="' + (base-hd) + '" width="' + bw + '" height="' + Math.max(hd,2) + '" rx="3" fill="var(--neg-f)"/>' +
            '<text x="' + cx + '" y="' + (base+15) + '" text-anchor="middle">' + F.mesLabel(x.mes, true) + '</text>';
   }).join('');
   var grafico =
     '<section class="card"><div class="card-head"><h2>Mês a mês</h2>' +
-      '<span class="mut" style="font-size:11.5px"><span class="sw" style="display:inline-block;width:8px;height:8px;border-radius:2px;background:var(--pos)"></span> receitas ' +
-      '<span class="sw" style="display:inline-block;width:8px;height:8px;border-radius:2px;background:var(--neg);margin-left:8px"></span> despesas</span></div>' +
+      '<span class="mut" style="font-size:11.5px"><span class="sw" style="display:inline-block;width:8px;height:8px;border-radius:2px;background:var(--pos-f)"></span> receitas ' +
+      '<span class="sw" style="display:inline-block;width:8px;height:8px;border-radius:2px;background:var(--neg-f);margin-left:8px"></span> despesas</span></div>' +
       '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMid meet" style="height:170px">' +
         '<line x1="0" y1="' + base + '" x2="' + W + '" y2="' + base + '" stroke="var(--line)" stroke-width="1"/>' + barras +
       '</svg>' +
@@ -2947,6 +3144,15 @@ function telaConfig(){
     '<div>' +
       '<section class="card" id="cardNuvem"><div class="card-head"><h2>Nuvem e outros aparelhos</h2></div>' +
         '<div id="nuvemCartao">' + corpoCartaoNuvem() + '</div>' +
+      '</section>' +
+      '<section class="card" id="temaCartao"><div class="card-head"><h2>Aparência</h2></div>' +
+        '<div class="seg" data-tema3>' +
+          '<button data-act="tema" data-id="auto" aria-pressed="' + (temaSalvo() === 'auto') + '">Automático</button>' +
+          '<button data-act="tema" data-id="claro" aria-pressed="' + (temaSalvo() === 'claro') + '">' + ico('sol') + ' Claro</button>' +
+          '<button data-act="tema" data-id="escuro" aria-pressed="' + (temaSalvo() === 'escuro') + '">' + ico('lua') + ' Escuro</button>' +
+        '</div>' +
+        '<p class="hint" style="margin:10px 0 0">No automático o app acompanha o tema do aparelho. ' +
+        'A escolha vale só para este aparelho.</p>' +
       '</section>' +
       '<section class="card"><div class="card-head"><h2>Usar como aplicativo</h2></div>' +
         '<p class="hint" style="margin:0 0 12px">Instalado, abre em tela cheia pelo ícone, sem barra de ' +
@@ -3602,10 +3808,10 @@ function detalheEmprestimo(id){
       '<button class="iconbtn" data-act="fechar" aria-label="Fechar">' + ico('close') + '</button></div>' +
     '<div class="hint">' + (conc ? 'Emprestei para essa pessoa' : 'Peguei emprestado com essa pessoa') + '</div>' +
     '<div class="hero-v num" style="font-size:30px;margin:10px 0 2px;color:' +
-      (saldo ? (conc?'var(--rec)':'var(--neg)') : 'var(--pos)') + '">' + fmt(saldo) + '</div>' +
+      (saldo ? (conc?'var(--rec-f)':'var(--neg-f)') : 'var(--pos)') + '">' + fmt(saldo) + '</div>' +
     '<div class="hint">' + (saldo ? (conc ? 'ainda a receber' : 'ainda a pagar') : 'quitado') + ' · de ' + fmt(principal) + '</div>' +
     (principal ? '<div class="bar" style="margin-top:12px;height:9px"><span style="width:' +
-      Math.min(100,(principal-saldo)/principal*100).toFixed(1) + '%;background:' + (conc?'var(--rec)':'var(--neg)') + '"></span></div>' : '') +
+      Math.min(100,(principal-saldo)/principal*100).toFixed(1) + '%;background:' + (conc?'var(--rec-f)':'var(--neg-f)') + '"></span></div>' : '') +
     '<div style="margin-top:14px">' +
       (e.descricao ? '<div class="kv"><span class="k">Motivo</span><span class="v">' + esc(e.descricao) + '</span></div>' : '') +
       (e.prazo ? '<div class="kv"><span class="k">Prazo combinado</span><span class="v">' + F.dataCurta(e.prazo) +
@@ -3658,7 +3864,7 @@ function detalheMeta(id){
     ? '<div class="field"><label>Contas que formam esta meta</label><div class="rows">' +
         cs.map(function(c){
           return '<button class="row" data-act="conta-abrir" data-id="' + c.id + '">' +
-            '<span class="row-ic" style="background:' + (c.cor||'var(--rec)') + '">' + esc(iniciais(c.nome)) + '</span>' +
+            '<span class="row-ic" style="background:' + (c.cor||'var(--rec-f)') + '">' + esc(iniciais(c.nome)) + '</span>' +
             '<span class="row-mid"><span class="row-t">' + esc(c.nome) + '</span>' +
             '<span class="row-s">' + c.tipo + '</span></span>' +
             '<span class="row-v num">' + fmt(F.saldoConta(c)) + '</span></button>';
@@ -3683,7 +3889,7 @@ function detalheMeta(id){
     '<div class="hero-v num res" style="font-size:30px;margin:10px 0 2px">' + fmt(p.acumulado) + '</div>' +
     '<div class="hint">' + (p.semAlvo ? 'sem valor definido' : 'de ' + fmt(p.alvo)) + '</div>' +
     (p.semAlvo ? '' : '<div class="bar" style="margin-top:12px;height:10px"><span style="width:' + p.percentual.toFixed(1) +
-      '%;background:' + (p.concluida?'var(--pos)':'var(--res)') + '"></span></div>') +
+      '%;background:' + (p.concluida?'var(--pos-f)':'var(--res-f)') + '"></span></div>') +
     '<div style="margin-top:14px">' +
       (m.descricao ? '<div class="kv"><span class="k">Descrição</span><span class="v">' + esc(m.descricao) + '</span></div>' : '') +
       (p.semAlvo ? '' : '<div class="kv"><span class="k">' + (p.falta?'Falta':'Situação') + '</span>' +
@@ -4566,6 +4772,7 @@ var ACOES = {
   'novo-receita': function(){ formMov('receita'); },
   'ag-quitados': function(){ UI.agQuitados = !UI.agQuitados; render(); },
   'ag-tudo': function(){ UI.agTudo = !UI.agTudo; render(); },
+  tema: function(id){ definirTema(id); render(); pintarTema(); },
   'novo-emprestimo': function(){ formMov('emprestimo', { direcao:'concedido' }); },
   'novo-divida': function(){ formMov('emprestimo', { direcao:'obtido' }); },
   'emp-det': detalheEmprestimo,
@@ -5459,6 +5666,8 @@ try {
       var e2 = lerJSON(NK.est);
       if (e2.versao !== undefined) { N.versao = e2.versao; N.sujo = !!e2.sujo; N.existe = !!e2.existe; }
       render();
+    } else if (ev.key === TEMA_KEY) {
+      aplicarTema(); render(); pintarTema();
     } else if (ev.key === NK.est) {
       var e3 = lerJSON(NK.est);
       if (e3.versao !== undefined) { N.versao = e3.versao; N.sujo = !!e3.sujo; N.existe = !!e3.existe; }
@@ -5474,6 +5683,7 @@ try {
 
 nuvemCarregarCfg();
 carregar();
+aplicarTema();
 render();
 registrarSW();
 if (nuvemLogada()) setTimeout(function(){ nuvemSincronizar(true); }, 300);
