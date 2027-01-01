@@ -471,8 +471,10 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13.5px}
 @media (min-width:720px){.grabber{display:none}}
 .sheet-head{display:flex;align-items:center;gap:10px;margin:6px 0 2px}
 .sheet-head h2{font-size:18px;font-weight:720;margin:0;letter-spacing:-.025em;flex:1}
-.sheet-actions{display:flex;gap:9px;margin-top:18px;position:sticky;bottom:0;z-index:3;
-  background:var(--surface);padding:12px 0 2px;
+.sheet-actions{display:flex;gap:9px;margin-top:18px;position:sticky;z-index:3;
+  bottom:calc(-20px - env(safe-area-inset-bottom));
+  margin-bottom:calc(-20px - env(safe-area-inset-bottom));
+  background:var(--surface);padding:12px 0 calc(22px + env(safe-area-inset-bottom));
   box-shadow:0 -10px 14px -10px rgba(14,16,20,.16)}
 .sheet-actions .btn{flex:1;min-width:0;height:46px}
 @media (min-width:720px){.sheet-actions{box-shadow:none;padding-bottom:0}}
@@ -501,9 +503,10 @@ select.input{appearance:none}
 .btnrow .btn{flex:1 1 auto}
 /* três números lado a lado */
 .statrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.statrow.s4{grid-template-columns:repeat(4,minmax(0,1fr))}
 .statrow > *{min-width:0}
 @media (max-width:559px){
-  .statrow{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px}
+  .statrow,.statrow.s4{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px}
   .statrow > :last-child:nth-child(3){grid-column:1 / -1}
   .btnrow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
   .btnrow .btn{width:100%}
@@ -526,7 +529,19 @@ select.input{appearance:none}
 .check{display:flex;align-items:flex-start;gap:9px;margin-top:12px;font-size:13px;color:var(--ink-2);cursor:pointer}
 .check input{width:19px;height:19px;margin:1px 0 0;accent-color:var(--brand);flex:none}
 .erros{background:var(--neg-bg);color:var(--neg);border-radius:14px;padding:11px 13px;
-  font-size:13px;margin-top:12px}
+  font-size:13px;margin-top:12px;
+  /* fica presa logo acima dos botões: o erro nunca some para fora da área visível */
+  position:sticky;bottom:64px;z-index:3;box-shadow:0 0 0 4px var(--surface),0 -8px 14px -8px rgba(14,16,20,.18)}
+.input[aria-invalid="true"]{border-color:var(--neg);box-shadow:0 0 0 3px var(--neg-bg)}
+.sheet[inert]{pointer-events:none}
+/* projeção até o fim do mês: visualmente abaixo do número principal, e rotulada */
+.proj{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-top:16px;padding:14px 16px;
+  border-radius:16px;background:var(--surface-2);border:1px dashed var(--line)}
+@media (min-width:760px){ .proj{grid-template-columns:auto minmax(0,1fr);gap:22px;align-items:center} }
+.proj .rot{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.proj-v{font-size:24px;font-weight:740;letter-spacing:-.03em;margin-top:3px}
+.proj-t{font-size:12.5px;line-height:1.5;color:var(--ink-3)}
+.proj-t b{color:var(--ink-2);font-weight:650}
 .erros ul{margin:0;padding-left:17px}
 .erros:empty{display:none}
 
@@ -544,6 +559,8 @@ select.input{appearance:none}
 body:has(.scrim.open) .toast{bottom:auto;top:12px;transform:translate(-50%,-10px)}
 body:has(.scrim.open) .toast.show{transform:translate(-50%,0)}
 @media (min-width:1024px){.toast{bottom:28px}}
+.toast.erro{background:var(--neg-f);color:#fff;max-width:min(92vw,520px)}
+.toast.erro .undo{color:#fff}
 .toast .undo{margin-left:10px;color:#7fb0ff;font-weight:720;text-decoration:underline}
 :root[data-theme="dark"] .toast .undo{color:var(--brand)}
 
@@ -913,11 +930,50 @@ function migrarV1(velho){
   return novo;
 }
 
-/* ---------- normalização defensiva ---------- */
+/* ---------- normalização defensiva ----------
+   Tudo que entra no app passa por aqui: o que está guardado no aparelho, um backup
+   restaurado e o que vem da nuvem. Por isso é aqui que o conteúdo é conferido (P13, P14):
+   nada de valor negativo, data torta, identificador repetido ou texto onde devia haver cor. */
+var ID_OK = /^[A-Za-z0-9_.:-]{1,80}$/;
+var COR_OK = /^#[0-9a-fA-F]{3,8}$/;
+var DATA_OK = /^\d{4}-\d{2}-\d{2}$/;
+var relNorm = { recusados:{}, avisos:{}, total:0 };
+function relatorioNormalizacao(){ return relNorm; }
+function anotar(onde, motivo){ relNorm[onde][motivo] = (relNorm[onde][motivo] || 0) + 1; if (onde === 'recusados') relNorm.total++; }
+
+/* identificador fora do padrão é trocado por um seguro, e todas as referências acompanham:
+   nada se perde e nada estranho chega ao HTML */
+function sanearIds(d){
+  var mapa = {}, n = 0;
+  function novoId(v){
+    if (typeof v !== 'string' && typeof v !== 'number') return v;
+    v = String(v);
+    if (ID_OK.test(v)) return v;
+    if (!mapa[v]) { mapa[v] = 'id' + (++n) + uid(); anotar('avisos', 'identificador fora do padrão, trocado por um novo'); }
+    return mapa[v];
+  }
+  function campos(o, lista){ if (o && typeof o === 'object') lista.forEach(function(k){ if (o[k]) o[k] = novoId(o[k]); }); }
+  function cada(x, f){ if (Array.isArray(x)) x.forEach(function(o){ if (o && typeof o === 'object') f(o); }); }
+  cada(d.contas, function(o){ campos(o, ['id']); });
+  cada(d.cartoes, function(o){ campos(o, ['id','contaPagamentoId']); });
+  cada(d.mov, function(o){ campos(o, ['id','contaId','contaOrigemId','contaDestinoId','cartaoId','emprestimoId','metaOrigemId','metaDestinoId','origemId']); });
+  cada(d.previstos, function(o){ campos(o, ['id','contaId','cartaoId','serieId']); });
+  cada(d.emprestimos, function(o){ campos(o, ['id']); });
+  cada(d.reposicoes, function(o){ campos(o, ['id','contaId']); });
+  cada(d.metas, function(o){
+    campos(o, ['id']);
+    if (Array.isArray(o.contasVinculadas)) o.contasVinculadas = o.contasVinculadas.map(novoId);
+    cada(o.aportes, function(a){ campos(a, ['id']); });
+  });
+  if (d.config && d.config.ultimaConta) d.config.ultimaConta = novoId(d.config.ultimaConta);
+}
+
 function normalizar(d){
   var base = novoBanco();
+  relNorm = { recusados:{}, avisos:{}, total:0 };
   if (!d || typeof d !== 'object') return base;
   if (d.v === 1 || (d.lancamentos && !d.mov)) return normalizar(migrarV1(d));
+  sanearIds(d);
 
   var out = Object.assign(base, d);
   function arr(x){ return Array.isArray(x) ? x : []; }
@@ -930,7 +986,7 @@ function normalizar(d){
     if (typeof c.acompanharNivel !== 'boolean') c.acompanharNivel = (c.tipo === 'reserva' || c.tipo === 'investimento');
     if (c.nivelReset && c.nivelReset.data) c.nivelReset.valor = cents(c.nivelReset.valor);
     else c.nivelReset = null;
-    c.cor = c.cor || PAL[4];
+    c.cor = COR_OK.test(c.cor || '') ? c.cor : PAL[4];
   });
   if (!out.contas.length) {
     out.contas = [{ id:'conta-principal', nome:'Conta principal', tipo:'corrente',
@@ -940,17 +996,33 @@ function normalizar(d){
   out.cartoes = arr(d.cartoes).filter(function(c){ return c && c.id && c.nome; });
   out.cartoes.forEach(function(c){
     c.limite = cents(c.limite);
-    c.diaFechamento = Math.min(28, Math.max(1, parseInt(c.diaFechamento,10) || 1));
-    c.diaVencimento = Math.min(28, Math.max(1, parseInt(c.diaVencimento,10) || 10));
-    c.cor = c.cor || PAL[6];
+    c.diaFechamento = Math.min(31, Math.max(1, parseInt(c.diaFechamento,10) || 1));
+    c.diaVencimento = Math.min(31, Math.max(1, parseInt(c.diaVencimento,10) || 10));
+    c.cor = COR_OK.test(c.cor || '') ? c.cor : PAL[6];
   });
 
+  var vistos = {};
   out.mov = arr(d.mov).filter(function(m){
-    return m && m.id && m.tipo && typeof m.valor === 'number' && m.data;
+    if (!m || !m.id || !m.tipo) { anotar('recusados', 'lançamento sem identificação ou sem tipo'); return false; }
+    if (typeof m.valor !== 'number' || !isFinite(m.valor)) { anotar('recusados', 'lançamento com valor que não é número'); return false; }
+    if (!DATA_OK.test(m.data || '')) { anotar('recusados', 'lançamento sem data válida'); return false; }
+    if (m.valor < 0 && m.tipo !== 'ajuste') { anotar('recusados', 'lançamento com valor negativo'); return false; }
+    if (m.tipo === 'pagamento_fatura' && !/^\d{4}-\d{2}$/.test(m.competencia || '')) { anotar('recusados', 'pagamento de fatura sem mês válido'); return false; }
+    if (vistos[m.id]) { anotar('recusados', 'lançamento repetido (mesmo identificador)'); return false; }
+    vistos[m.id] = 1;
+    return true;
   });
-  out.mov.forEach(function(m){ m.valor = cents(m.valor); });
+  out.mov.forEach(function(m){
+    m.valor = cents(m.valor);
+    if (m.contaId && !out.contas.some(function(c){ return c.id === m.contaId; })) anotar('avisos', 'lançamento ligado a uma conta que não existe');
+    if (m.cartaoId && !out.cartoes.some(function(c){ return c.id === m.cartaoId; })) anotar('avisos', 'lançamento ligado a um cartão que não existe');
+  });
 
-  out.previstos = arr(d.previstos).filter(function(p){ return p && p.id && p.vencimento; });
+  out.previstos = arr(d.previstos).filter(function(p){
+    var ok = p && p.id && DATA_OK.test(p.vencimento || '') && !(p.valor < 0);
+    if (!ok) anotar('recusados', 'conta prevista sem data válida ou com valor negativo');
+    return ok;
+  });
   out.previstos.forEach(function(p){ p.valor = cents(p.valor); });
 
   out.metas = arr(d.metas).filter(function(m){ return m && m.id; });
@@ -987,8 +1059,15 @@ function normalizar(d){
   out.reposicoes = arr(d.reposicoes).filter(function(r){ return r && r.id; });
   out.reposicoes.forEach(function(r){ r.valor = cents(r.valor); });
 
-  if (!out.categorias || !Array.isArray(out.categorias.despesa)) out.categorias = base.categorias;
-  if (!out.config) out.config = base.config;
+  /* "base" e "out" são o mesmo objeto depois do assign: o padrão tem de vir de um banco novo */
+  var catPadrao = novoBanco().categorias;
+  if (!out.categorias || typeof out.categorias !== 'object' || !Array.isArray(out.categorias.despesa)) out.categorias = catPadrao;
+  if (!Array.isArray(out.categorias.receita)) out.categorias.receita = catPadrao.receita;
+  ['despesa','receita'].forEach(function(t){
+    out.categorias[t] = out.categorias[t].filter(function(c){ return c && typeof c.nome === 'string' && c.nome; });
+    out.categorias[t].forEach(function(c){ if (!COR_OK.test(c.cor || '')) c.cor = '#8a938e'; });
+  });
+  if (!out.config || typeof out.config !== 'object') out.config = novoBanco().config;
   return out;
 }
 
@@ -1069,7 +1148,8 @@ function competenciaDaCompra(cart, dataISO){
   var d = fromISO(dataISO);
   var mk = mesKey(dataISO);
   // comprou depois do fechamento? cai na fatura seguinte
-  return d.getDate() > cart.diaFechamento ? addMeses(mk, 1) : mk;
+  var fecha = fromISO(diaNoMes(mk, cart.diaFechamento)).getDate();   // dia 31 vira 28/30 no mês curto
+  return d.getDate() > fecha ? addMeses(mk, 1) : mk;
 }
 function vencimentoFatura(cart, competencia){
   // vence no mês da competência se o vencimento é depois do fechamento;
@@ -1256,6 +1336,45 @@ function metaAcumulado(m){
   }
   return (m.aportes||[]).reduce(function(s,a){ return s + (a.retirada ? -a.valor : a.valor); }, 0);
 }
+/* Reservado numa data: o mesmo número do Início ("Reservado"), só que olhando o passado.
+   Meta ligada a contas → saldo dessas contas na data; meta manual → aportes até a data. */
+function reservadoEm(iso){
+  return DB.metas.reduce(function(s, m){
+    if (metaVinculada(m)) return s + contasDaMeta(m).reduce(function(t, c){ return t + saldoConta(c, iso); }, 0);
+    return s + (m.aportes || []).reduce(function(t, a){
+      return (a.data && a.data > iso) ? t : t + (a.retirada ? -a.valor : a.valor);
+    }, 0);
+  }, 0);
+}
+/* Quanto o reservado mudou num período: positivo = foi para os cofrinhos, negativo = saiu deles.
+   O saldo que já estava nas contas quando você começou a usar o app não conta como guardado. */
+function reservadoNoPeriodo(deISO, ateISO){
+  var antes = toISO(new Date(fromISO(deISO).getFullYear(), fromISO(deISO).getMonth(), fromISO(deISO).getDate() - 1));
+  var ini = reservadoEm(antes), fim = reservadoEm(ateISO);
+  /* A variação é o que ENTROU e SAIU dos cofrinhos por transferência, receita (rendimento),
+     gasto pago de lá e fatura paga de lá. Empréstimo que sai ou volta para um cofrinho não conta:
+     não é dinheiro guardado por você nem gasto, e senão o saldo livre ficaria distorcido. */
+  var EMP = { emprestimo_concedido:1, emprestimo_obtido:1, recebimento_emprestimo:1, pagamento_emprestimo:1 };
+  var ids = {};
+  DB.metas.forEach(function(m){ if (metaVinculada(m)) contasDaMeta(m).forEach(function(c){ ids[c.id] = 1; }); });
+  var v = 0, emp = 0;
+  DB.mov.forEach(function(m){
+    if (m.data < deISO || m.data > ateISO) return;
+    Object.keys(ids).forEach(function(id){
+      var e = efeitoNaConta(m, id);
+      if (!e) return;
+      if (EMP[m.tipo]) emp += e; else v += e;
+    });
+  });
+  DB.metas.forEach(function(m){
+    if (metaVinculada(m)) return;
+    (m.aportes || []).forEach(function(a){
+      if (a.data && a.data >= deISO && a.data <= ateISO) v += a.retirada ? -a.valor : a.valor;
+    });
+  });
+  return { antes:ini, depois:fim, variacao:v, emprestimos:emp };
+}
+
 function totalReservado(){
   return DB.metas.reduce(function(s,m){ return s + metaAcumulado(m); }, 0);
 }
@@ -1330,6 +1449,31 @@ function indicadores(){
   };
 }
 
+/* PROJEÇÃO, não saldo. O disponível desconta TUDO que está comprometido, mesmo o que
+   só vence daqui a meses. Aqui a pergunta é outra: até o último dia deste mês,
+   quanto sobra? Devolve as partes para a tela poder mostrar a conta.
+     livre = disponível + compromissos que só vencem depois do mês + entradas previstas no mês */
+function livreAteFimDoMes(){
+  var fim = fimDoMes(mesAtual());
+  var ind = indicadores();
+  var depois = 0, noMes = 0, entradas = 0;
+  DB.cartoes.forEach(function(c){
+    faturasAbertas(c.id).forEach(function(f){
+      if (f.vencimento > fim) depois += f.aberto; else noMes += f.aberto;
+    });
+  });
+  DB.previstos.forEach(function(p){
+    if ((p.tipo || 'despesa') === 'receita') { if (p.vencimento <= fim) entradas += p.valor; }
+    else if (p.vencimento > fim) depois += p.valor; else noMes += p.valor;
+  });
+  emprestimosPorDirecao('obtido').forEach(function(e){
+    var s = saldoEmprestimo(e);
+    if (e.prazo && e.prazo > fim) depois += s; else noMes += s;    // sem prazo conta neste mês: é o lado prudente
+  });
+  return { fim:fim, disponivel:ind.disponivel, saiNoMes:noMes, venceDepois:depois,
+           entradasPrevistas:entradas, livre:ind.disponivel + depois + entradas };
+}
+
 /* =============================================================
    RELATÓRIOS
    Regra de reconhecimento da despesa:
@@ -1344,8 +1488,9 @@ function despesasNoPeriodo(deISO, ateISO){
       if (m.cartaoId) {
         parcelasDaCompra(m).forEach(function(p){
           var dataRef = fimDoMes(p.competencia);
-          var dataIni = diaNoMes(p.competencia, 1);
-          if (dataRef >= deISO && dataIni <= ateISO) {
+          /* a parcela tem uma data só (o último dia do mês da fatura): assim dois
+             períodos vizinhos nunca contam a mesma parcela duas vezes */
+          if (dataRef >= deISO && dataRef <= ateISO) {
             out.push({ movId:m.id, data:dataRef, competencia:p.competencia, valor:p.valor,
               categoria:m.categoria, descricao:m.descricao + ' (' + p.numero + '/' + p.total + ')',
               cartaoId:m.cartaoId, contaId:'' });
@@ -1384,7 +1529,11 @@ function resumoPeriodo(deISO, ateISO){
   var rec = receitasNoPeriodo(deISO, ateISO);
   var td = desp.reduce(function(s,x){ return s + x.valor; }, 0);
   var tr = rec.reduce(function(s,x){ return s + x.valor; }, 0);
-  return { despesas:desp, receitas:rec, totalDespesas:td, totalReceitas:tr, saldo:tr - td };
+  var res = reservadoNoPeriodo(deISO, ateISO);
+  /* saldo livre = entrou − saiu − o que foi para os cofrinhos (ou + o que saiu deles) */
+  return { despesas:desp, receitas:rec, totalDespesas:td, totalReceitas:tr, saldo:tr - td,
+           reservado:res.variacao, reservadoAntes:res.antes, reservadoDepois:res.depois,
+           livre:tr - td - res.variacao };
 }
 /* evolução mês a mês dentro do período */
 function porMes(deISO, ateISO){
@@ -1396,8 +1545,15 @@ function porMes(deISO, ateISO){
   }
   r.despesas.forEach(function(x){ põe(x.competencia, 'despesas', x.valor); });
   r.receitas.forEach(function(x){ põe(x.competencia, 'receitas', x.valor); });
+  /* mês só com transferência para o cofrinho (ou aporte) também aparece: senão o reservado dele sumia da tabela */
+  function marca(iso){ if (iso && iso >= deISO && iso <= ateISO) põe(iso.slice(0, 7), 'receitas', 0); }
+  DB.mov.forEach(function(m){ if (m.tipo === 'transferencia' || m.tipo === 'ajuste') marca(m.data); });
+  DB.metas.forEach(function(g){ (g.aportes || []).forEach(function(a){ marca(a.data); }); });
   return Object.keys(mapa).sort().map(function(k){
-    var m = mapa[k]; m.saldo = m.receitas - m.despesas; return m;
+    var m = mapa[k]; m.saldo = m.receitas - m.despesas;
+    m.reservado = reservadoNoPeriodo(diaNoMes(k, 1), fimDoMes(k)).variacao;
+    m.livre = m.saldo - m.reservado;
+    return m;
   });
 }
 /* patrimônio ao fim de cada um dos últimos n meses */
@@ -1413,12 +1569,42 @@ function evolucaoPatrimonio(n){
 /* =============================================================
    VALIDAÇÃO — impede os estados proibidos do item 12
    ============================================================= */
+/* um lançamento é algo que JÁ aconteceu: data futura ou ano absurdo quase sempre é erro de digitação */
+function validarData(iso){
+  var p = String(iso || '').split('-');
+  var d = fromISO(iso);
+  if (p.length === 3 && /^\d{4}$/.test(p[0]) && iso < '2000-01-01') return ['Confira o ano da data (' + p[0] + ').'];
+  if (p.length !== 3 || isNaN(d.getTime()) || toISO(d) !== iso) return ['A data não é válida.'];
+  if (iso > hojeISO()) return ['A data está no futuro. Para algo que ainda vai acontecer, use “Previsto”.'];
+  return [];
+}
+
+/* P02 — o que não pode mudar numa compra de cartão quando alguma fatura dela já tem pagamento */
+function impedimentosParaEditar(antes, depois){
+  if (!antes || antes.tipo !== 'despesa' || !antes.cartaoId) return [];
+  var pagas = [];
+  parcelasDaCompra(antes).forEach(function(p){
+    var f = fatura(antes.cartaoId, p.competencia);
+    if (f && f.pago > 0 && pagas.indexOf(p.competencia) < 0) pagas.push(p.competencia);
+  });
+  if (!pagas.length) return [];
+  var n = function(x){ return Math.max(1, parseInt(x, 10) || 1); };
+  var cart = cartao(antes.cartaoId);
+  var mudou = depois.tipo !== 'despesa' || depois.cartaoId !== antes.cartaoId ||
+    cents(depois.valor) !== cents(antes.valor) || n(depois.parcelas) !== n(antes.parcelas) ||
+    (cart && competenciaDaCompra(cart, depois.data) !== competenciaDaCompra(cart, antes.data));
+  if (!mudou) return [];
+  return ['A fatura de ' + mesLabel(pagas[0]) + ' já tem pagamento registrado. Valor, parcelas, cartão e mês da compra ' +
+    'não podem mudar — desfaça o pagamento antes. Descrição e categoria você pode alterar.'];
+}
+
 function validarMov(m){
   var erros = [];
   if (!m.valor || m.valor <= 0) {
     if (m.tipo !== 'ajuste') erros.push('O valor precisa ser maior que zero.');
   }
   if (!m.data) erros.push('Informe a data.');
+  else erros = erros.concat(validarData(m.data));
 
   if (m.tipo === 'transferencia') {
     if (!m.contaOrigemId && !m.metaOrigemId) erros.push('Escolha a conta de origem.');
@@ -1429,6 +1615,7 @@ function validarMov(m){
     if (!m.cartaoId && !m.contaId) erros.push('Escolha a conta que pagou.');
     if (m.cartaoId && !cartao(m.cartaoId)) erros.push('Cartão não encontrado.');
     if (m.cartaoId && (parseInt(m.parcelas,10) || 1) < 1) erros.push('Número de parcelas inválido.');
+    if (m.cartaoId && m.valor > 0 && (parseInt(m.parcelas,10) || 1) > m.valor) erros.push('São mais parcelas do que centavos: diminua o número de parcelas.');
   }
   if (m.tipo === 'receita' && !m.contaId) erros.push('Escolha a conta que recebeu.');
   /* emprestimo_concedido e emprestimo_obtido aceitam ficar sem conta:
@@ -1487,7 +1674,7 @@ function impedimentosParaApagar(m){
    ============================================================= */
 return {
   // dados
-  novoBanco: novoBanco, normalizar: normalizar, migrarV1: migrarV1,
+  novoBanco: novoBanco, normalizar: normalizar, migrarV1: migrarV1, relatorioNormalizacao: relatorioNormalizacao,
   setDB: setDB, getDB: getDB,
   // dinheiro e datas
   fmt: fmt, cents: cents, digitsToCents: digitsToCents,
@@ -1515,6 +1702,7 @@ return {
   // metas
   metaVinculada: metaVinculada, contasDaMeta: contasDaMeta, metaDaConta: metaDaConta,
   metaAcumulado: metaAcumulado, totalReservado: totalReservado, metaProgresso: metaProgresso,
+  reservadoEm: reservadoEm, reservadoNoPeriodo: reservadoNoPeriodo,
   metaAReceber: metaAReceber, totalAReceberNasMetas: totalAReceberNasMetas,
   // previstos
   previstosAbertos: previstosAbertos, totalPrevisto: totalPrevisto,
@@ -1523,7 +1711,9 @@ return {
   receitasNoPeriodo: receitasNoPeriodo, resumoPeriodo: resumoPeriodo,
   somaPor: somaPor, porMes: porMes, evolucaoPatrimonio: evolucaoPatrimonio,
   // integridade
-  validarMov: validarMov, impedimentosParaApagar: impedimentosParaApagar
+  validarMov: validarMov, validarData: validarData, impedimentosParaApagar: impedimentosParaApagar,
+  impedimentosParaEditar: impedimentosParaEditar,
+  livreAteFimDoMes: livreAteFimDoMes
 };
 })();
 
@@ -1550,9 +1740,19 @@ function rawRead(k){
   if (storageOK) { try { return localStorage.getItem(k); } catch(e){ storageOK = false; } }
   return k === KEY ? mem : null;
 }
+/* P12: tenta gravar sempre (o espaço pode ter sido liberado) e diz a verdade sobre o resultado */
 function rawWrite(v){
-  if (storageOK) { try { localStorage.setItem(KEY, v); return; } catch(e){ storageOK = false; } }
-  mem = v;
+  try { localStorage.setItem(KEY, v); storageOK = true; mem = null; return true; }
+  catch(e){ storageOK = false; mem = v; return false; }
+}
+/* P11: conteúdo que o app não conseguiu ler nunca é jogado fora — fica guardado à parte */
+var KEY_RESGATE = 'meudinheiro.resgate';
+function guardarResgate(motivo, bruto){
+  try { localStorage.setItem(KEY_RESGATE, JSON.stringify({ quando:new Date().toISOString(), motivo:motivo, bruto:bruto })); }
+  catch(e){}
+}
+function lerResgate(){
+  try { var r = localStorage.getItem(KEY_RESGATE); return r ? JSON.parse(r) : null; } catch(e){ return null; }
 }
 function salvarLocal(){ rawWrite(JSON.stringify(F.getDB())); }
 function salvar(){ salvarLocal(); nuvemAposSalvar(); }
@@ -1560,8 +1760,13 @@ function salvar(){ salvarLocal(); nuvemAposSalvar(); }
 function carregar(){
   var raw = rawRead(KEY);
   if (raw) {
-    try { F.setDB(F.normalizar(JSON.parse(raw))); return; }
-    catch(e){ console.warn('dados v2 ilegíveis', e); }
+    try {
+      F.setDB(F.normalizar(JSON.parse(raw)));
+      /* se a conferência recusou algo do que estava guardado, o original fica preservado */
+      if (F.relatorioNormalizacao().total) guardarResgate('itens recusados na conferência', raw);
+      return;
+    }
+    catch(e){ console.warn('dados v2 ilegíveis', e); guardarResgate('conteúdo ilegível', raw); }
   }
   var velho = rawRead(KEY_V1);
   if (velho) {
@@ -1698,10 +1903,16 @@ try {
 var toastT = null, snapshot = null;
 function toast(msg, comUndo){
   var t = el('toast');
-  t.innerHTML = esc(msg) + (comUndo && snapshot ? '<button class="undo" data-act="desfazer">Desfazer</button>' : '');
+  /* P12: se o navegador recusou a gravação, não dá para dizer "Registrado" */
+  var falhou = !storageOK && comUndo;
+  t.innerHTML = falhou
+    ? 'Atenção: este navegador não deixou gravar. ' + (nuvemLogada() ? 'A nuvem continua recebendo. ' : 'Baixe um backup agora para não perder. ') +
+      '<button class="undo" data-act="backup">Baixar backup</button>'
+    : esc(msg) + (comUndo && snapshot ? '<button class="undo" data-act="desfazer">Desfazer</button>' : '');
+  t.classList.toggle('erro', !!falhou);
   t.classList.add('show');
   clearTimeout(toastT);
-  toastT = setTimeout(function(){ t.classList.remove('show'); }, comUndo ? 6000 : 2800);
+  toastT = setTimeout(function(){ t.classList.remove('show'); }, falhou ? 12000 : comUndo ? 6000 : 2800);
 }
 /* tira uma foto do banco antes de mexer, para o Desfazer funcionar */
 function marcar(){ snapshot = JSON.stringify(F.getDB()); }
@@ -1719,6 +1930,8 @@ function abrirSheet(html, depois, wide){
   s.className = 'sheet' + (wide ? ' wide' : '');
   s.innerHTML = '<div class="grabber"></div>' + html;
   el('scrim').classList.add('open');
+  s.removeAttribute('inert');
+  el('app').setAttribute('inert', '');      // P16: Tab e leitor de tela ficam dentro do painel
   sheetAberto = true;
   document.body.style.overflow = 'hidden';
   s.scrollTop = 0;
@@ -1729,6 +1942,8 @@ function abrirSheet(html, depois, wide){
 function fecharSheet(){
   el('scrim').classList.remove('open');
   sheetAberto = false;
+  el('sheet').setAttribute('inert', '');    // P03: enquanto fecha, o painel não aceita mais nada
+  el('app').removeAttribute('inert');
   document.body.style.overflow = '';
   setTimeout(function(){ if (!sheetAberto) el('sheet').innerHTML = ''; }, 220);
   if (ultimoFoco && ultimoFoco.focus) { try{ ultimoFoco.focus(); }catch(e){} }
@@ -1744,6 +1959,30 @@ function confirmar(titulo, texto, rotulo, aoConfirmar, perigo){
     '</div>',
     function(){ el('btnOk').addEventListener('click', function(){ fecharSheet(); setTimeout(aoConfirmar, 50); }); }
   );
+}
+
+/* P03 — um clique que chega com o painel já fechando é descartado: sem isso o
+   clique duplo em Registrar gravava o lançamento duas vezes */
+el('sheet').addEventListener('click', function(ev){
+  if (!sheetAberto) { ev.stopPropagation(); ev.preventDefault(); }
+}, true);
+
+/* P06 — erro sempre à vista (a caixa fica presa acima dos botões) e foco no campo */
+function mostrarErros(lista){
+  var cx = el('erros');
+  if (!cx) return;
+  cx.setAttribute('role', 'alert');
+  cx.innerHTML = lista.length
+    ? '<ul>' + lista.map(function(e){ return '<li>' + esc(e) + '</li>'; }).join('') + '</ul>' : '';
+  var marcados = el('sheet').querySelectorAll('[aria-invalid="true"]');
+  for (var i = 0; i < marcados.length; i++) marcados[i].removeAttribute('aria-invalid');
+  if (!lista.length) return;
+  var txt = lista.join(' ').toLowerCase();
+  var alvo = /valor|centavos|pagamento passa/.test(txt) ? el('sheet').querySelector('.input.money')
+    : /data|ano /.test(txt) ? el('sheet').querySelector('input[type="date"]')
+    : /pessoa/.test(txt) ? el('fPessoa')
+    : /destino/.test(txt) ? el('fDestino') : null;
+  if (alvo) { alvo.setAttribute('aria-invalid', 'true'); try { alvo.focus(); } catch(e){} }
 }
 
 /* ---------- campos de dinheiro ---------- */
@@ -1878,9 +2117,20 @@ function render(){
 function avisoArmazenamento(){
   var out = '';
   if (!storageOK) {
-    out += '<div class="note note-neg">' + ico('alert','width:13px;height:13px;vertical-align:-2px') +
-      ' <b>Os dados não estão sendo salvos aqui.</b> Baixe este arquivo e abra direto do seu aparelho ' +
-      'para que tudo que você registrar fique guardado.</div>';
+    out += '<div class="note note-neg" id="avisoGravacao">' + ico('alert','width:13px;height:13px;vertical-align:-2px') +
+      ' <b>Este navegador não está deixando gravar</b> (espaço cheio ou navegação privada). ' +
+      'O que você lançar agora some ao fechar a página' + (nuvemLogada() ? ', a não ser o que chegar à nuvem' : '') + '. ' +
+      '<button class="link" data-act="backup">Baixar backup agora</button></div>';
+  }
+  var rg = lerResgate();
+  if (rg) {
+    out += '<div class="note note-res" id="avisoResgate">' + ico('alert','width:13px;height:13px;vertical-align:-2px') +
+      (rg.motivo === 'conteúdo ilegível'
+        ? ' <b>Os dados guardados neste aparelho não puderam ser lidos.</b> O conteúdo original foi preservado à parte e nada foi apagado.'
+        : ' <b>Alguns itens guardados neste aparelho estavam fora do padrão e ficaram de fora.</b> O conteúdo original foi preservado à parte.') +
+      ' <button class="link" data-act="resgate-baixar">Baixar a cópia original</button> · ' +
+      (nuvemLogada() ? '<button class="link" data-act="nuvem-baixar">Buscar da nuvem</button> · ' : '') +
+      '<button class="link" data-act="resgate-dispensar">Dispensar</button></div>';
   }
   if (migrou) {
     migrou = false;
@@ -1928,6 +2178,23 @@ function heroTopo(titulo, valor, icone, tom){
     '<div class="hero-v" style="margin-top:2px">' + grana(valor) + '</div>';
 }
 
+/* Diretriz 3: o disponível é saldo de hoje; isto aqui é projeção e vem rotulado como tal */
+function blocoLivreNoMes(){
+  var l = F.livreAteFimDoMes();
+  var mes = F.MES[parseInt(l.fim.slice(5,7), 10) - 1];
+  var partes = ['Disponível hoje <b class="num">' + fmt(l.disponivel) + '</b>'];
+  if (l.venceDepois) partes.push('<b class="num">+ ' + fmt(l.venceDepois) + '</b> que só vencem depois de ' + mes);
+  if (l.entradasPrevistas) partes.push('<b class="num">+ ' + fmt(l.entradasPrevistas) + '</b> de entradas previstas');
+  return '<div class="proj" id="livreMes">' +
+    '<div class="proj-n"><div class="rot">Livre até o fim do mês <span class="tag t-mut">projeção</span></div>' +
+      '<div class="proj-v' + (l.livre < 0 ? ' neg' : '') + '">' + grana(l.livre) + '</div></div>' +
+    '<div class="proj-t">' + partes.join(' ') + '. ' +
+      (l.venceDepois || l.entradasPrevistas
+        ? 'O número grande acima é o que existe hoje, já descontado tudo que está comprometido; este é uma estimativa até ' + F.dataCurta(l.fim) + '.'
+        : 'Nada vence depois deste mês e não há entrada prevista, então a projeção é igual ao disponível.') +
+    '</div></div>';
+}
+
 function rowMov(m, comData){
   var info = descreveMov(m);
   return '<button class="row" data-act="mov-det" data-id="' + m.id + '">' +
@@ -1948,7 +2215,7 @@ function descreveMov(m){
                cor:'var(--pos-f)', corValor:'var(--pos)', sinal:'+ ', ic:ico('up','width:15px;height:15px') };
     case 'despesa':
       c = F.categoria('despesa', m.categoria);
-      var ondePag = m.cartaoId ? nomeCartao(m.cartaoId) + (m.parcelas > 1 ? ' · ' + m.parcelas + 'x' : '') : nomeConta(m.contaId);
+      var ondePag = m.cartaoId ? 'cartão ' + nomeCartao(m.cartaoId) + (m.parcelas > 1 ? ' · ' + m.parcelas + 'x' : '') : nomeConta(m.contaId);
       return { titulo:m.descricao || c.nome, sub:[c.nome, ondePag, m.forma].filter(Boolean).join(' · '),
                cor:c.cor, corValor:'var(--ink)', sinal:'− ', ic:esc(iniciais(c.nome)) };
     case 'transferencia':
@@ -2115,7 +2382,7 @@ function telaVisao(){
           D.contas.length + (D.contas.length === 1 ? ' conta' : ' contas') +
         '</div>' +
       '</div>' +
-      comp.barra + comp.legenda +
+      comp.barra + comp.legenda + blocoLivreNoMes() +
       (ind.disponivel < 0
         ? '<div class="note note-neg">' + ico('alert','width:13px;height:13px;vertical-align:-2px') +
           ' Seus compromissos passam do que você tem em conta em <b>' + fmt(-ind.disponivel) + '</b>.</div>'
@@ -2132,14 +2399,19 @@ function telaVisao(){
     '<section class="card">' +
       '<div class="card-head"><h2>Movimento de ' + F.mesLabel(UI.mes) + '</h2>' +
         '<button class="link" data-act="ir" data-id="mov">Ver extrato</button></div>' +
-      '<div class="statrow">' +
+      '<div class="statrow s4">' +
         '<div><div class="rot">Entrou</div>' +
           '<div class="pos mes-n">' + grana(r.totalReceitas) + '</div></div>' +
         '<div><div class="rot">Saiu</div>' +
           '<div class="neg mes-n">' + grana(r.totalDespesas) + '</div></div>' +
-        '<div><div class="rot">Sobrou</div>' +
-          '<div class="mes-n' + (r.saldo >= 0 ? '' : ' neg') + '">' + grana(r.saldo) + '</div></div>' +
+        '<div><div class="rot">Reservou</div>' +
+          '<div class="res mes-n">' + grana(r.reservado) + '</div></div>' +
+        '<div><div class="rot">Sobrou livre</div>' +
+          '<div class="mes-n' + (r.livre >= 0 ? '' : ' neg') + '">' + grana(r.livre) + '</div></div>' +
       '</div>' +
+      '<div class="hint" id="regraMes" style="margin-top:8px"><b>Reservou</b> é o que foi para os cofrinhos (ou saiu, se negativo); ' +
+        '<b>Sobrou livre</b> = entrou − saiu − reservou. Cartão entra pela <b>fatura do mês</b> (a parcela de cada compra). ' +
+        'O Extrato mostra cada compra no <b>dia em que foi feita</b>, por isso os totais das duas telas podem diferir.</div>' +
       '<div class="minibars" style="margin-top:12px">' +
         '<span style="width:' + (r.totalReceitas/maxM*50).toFixed(1) + '%;background:var(--pos-f)"></span>' +
         '<span style="width:' + (r.totalDespesas/maxM*50).toFixed(1) + '%;background:var(--neg-f)"></span>' +
@@ -2336,11 +2608,15 @@ function telaMovimentacoes(){
   }
 
   /* totais do que está filtrado */
-  var tr = 0, td = 0;
+  /* P04: o Extrato é por DATA DO LANÇAMENTO. Compra no cartão aparece no dia da compra,
+     com o valor cheio, mas não é dinheiro que saiu: fica numa coluna só dela. */
+  var tr = 0, td = 0, tc = 0;
   lista.forEach(function(m){
     if (m.tipo === 'receita') tr += m.valor;
-    else if (m.tipo === 'despesa') td += m.valor;
+    else if (m.tipo === 'despesa') { if (m.cartaoId) tc += m.valor; else td += m.valor; }
   });
+  var fx = faixaPeriodo(UI.movPeriodo, UI.relDe, UI.relAte);
+  var porFatura = F.resumoPeriodo(fx.de, fx.ate).totalDespesas;
 
   var grupos = [], atual = null;
   lista.forEach(function(m){
@@ -2350,7 +2626,7 @@ function telaMovimentacoes(){
 
   var corpo = grupos.map(function(g){
     var soma = g.itens.reduce(function(s,m){
-      return s + (m.tipo === 'receita' ? m.valor : m.tipo === 'despesa' ? -m.valor : 0);
+      return s + (m.tipo === 'receita' ? m.valor : (m.tipo === 'despesa' && !m.cartaoId) ? -m.valor : 0);
     }, 0);
     return '<div class="daygroup"><div class="dayhead">' +
       '<span class="d">' + rotuloData(g.data) + '</span>' +
@@ -2361,8 +2637,18 @@ function telaMovimentacoes(){
   return filtros +
     '<div class="tiles tiles-3">' +
       '<div class="tile"><div class="l">Entrou</div><div class="v num pos">' + fmt(tr) + '</div></div>' +
-      '<div class="tile"><div class="l">Saiu</div><div class="v num neg">' + fmt(td) + '</div></div>' +
-      '<div class="tile"><div class="l">Diferença</div><div class="v num">' + fmt(tr-td) + '</div></div>' +
+      '<div class="tile"><div class="l">Gasto à vista</div><div class="v num neg">' + fmt(td) + '</div>' +
+        '<div class="s">saiu das contas</div></div>' +
+      '<div class="tile"><div class="l">Comprado no cartão</div><div class="v num com">' + fmt(tc) + '</div>' +
+        '<div class="s">valor cheio, pela data da compra</div></div>' +
+    '</div>' +
+    '<div class="note note-mut" id="regraExtrato" style="margin:10px 0 0">' +
+      '<b>Extrato pela data de cada lançamento.</b> Compra no cartão aparece no dia em que foi feita e só sai da conta ' +
+      'quando a fatura é paga. ' +
+      (UI.movTipo === 'todos' && !UI.movConta && !UI.movCat && !UI.movBusca.trim() && UI.movPeriodo !== 'custom'
+        ? 'No Início e nos Relatórios o cartão conta pela fatura: lá as despesas deste período somam <b class="num">' +
+          fmt(porFatura) + '</b> (aqui, ' + fmt(td + tc) + ').'
+        : 'No Início e nos Relatórios o cartão conta pela fatura do mês, parcela por parcela.') +
     '</div>' + corpo;
 }
 function rotuloData(iso){
@@ -2982,7 +3268,9 @@ function telaRelatorios(){
             '<div><label class="eyebrow" for="rAte">Até</label><input class="input" type="date" id="rAte" value="' + esc(UI.relAte) + '"></div>' +
           '</div>' : '') +
       '<div class="hint" style="margin-top:9px">Analisando ' + F.dataCurta(f.de) + ' a ' + F.dataCurta(f.ate) +
-        ' · compras no cartão entram no mês de cada parcela</div>' +
+        ' · compras no cartão entram pela fatura, no mês de cada parcela' +
+        (UI.relPeriodo === 'custom' ? ' — com datas escolhidas, a parcela só conta se o período incluir o último dia do mês dela' : '') +
+        '</div>' +
     '</section>';
 
   if (!r.despesas.length && !r.receitas.length) {
@@ -2995,12 +3283,18 @@ function telaRelatorios(){
         '<div class="s">média ' + fmt(Math.round(r.totalReceitas/nMeses)) + '/mês</div></div>' +
       '<div class="tile"><div class="l">Despesas</div><div class="v num neg">' + fmt(r.totalDespesas) + '</div>' +
         '<div class="s">média ' + fmt(Math.round(r.totalDespesas/nMeses)) + '/mês</div></div>' +
-      '<div class="tile"><div class="l">Saldo</div><div class="v num" style="color:' +
-        (r.saldo>=0?'var(--ink)':'var(--neg)') + '">' + fmt(r.saldo) + '</div>' +
-        '<div class="s">' + (r.totalReceitas ? Math.round(r.saldo/r.totalReceitas*100) + '% do que entrou' : '—') + '</div></div>' +
-      '<div class="tile"><div class="l">Lançamentos</div><div class="v num">' +
-        (r.despesas.length + r.receitas.length) + '</div><div class="s">no período</div></div>' +
-    '</div>';
+      '<div class="tile" id="relReservado"><div class="l">Reservado</div><div class="v num res">' +
+        (r.reservado > 0 ? '+ ' : '') + fmt(r.reservado) + '</div>' +
+        '<div class="s">' + (r.reservado >= 0 ? 'foi para os cofrinhos' : 'saiu dos cofrinhos') +
+          ' · total hoje ' + fmt(F.reservadoEm(F.hojeISO())) + '</div></div>' +
+      '<div class="tile" id="relLivre"><div class="l">Saldo livre</div><div class="v num" style="color:' +
+        (r.livre>=0?'var(--ink)':'var(--neg)') + '">' + fmt(r.livre) + '</div>' +
+        '<div class="s">receitas − despesas − reservado</div></div>' +
+    '</div>' +
+    '<div class="hint" id="relRegra" style="margin-top:8px">Dinheiro que vai para os cofrinhos não é despesa: ' +
+      'ele aparece em <b>Reservado</b> (o que entrou nos cofrinhos menos o que saiu deles, inclusive gastos pagos de lá). ' +
+      'Empréstimo que sai ou volta para um cofrinho não conta. ' +
+      'O <b>Saldo livre</b> é o que sobrou fora deles. ' + (r.despesas.length + r.receitas.length) + ' lançamentos no período.</div>';
 
   /* evolução mensal */
   var maxMes = meses.reduce(function(m,x){ return Math.max(m, x.despesas, x.receitas); }, 0) || 1;
@@ -3020,12 +3314,13 @@ function telaRelatorios(){
       '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMid meet" style="height:170px">' +
         '<line x1="0" y1="' + base + '" x2="' + W + '" y2="' + base + '" stroke="var(--line)" stroke-width="1"/>' + barras +
       '</svg>' +
-      '<div class="tbl-rola" style="margin-top:8px"><table class="tbl"><thead><tr><th>Mês</th><th class="r">Receitas</th><th class="r">Despesas</th><th class="r">Saldo</th></tr></thead><tbody>' +
+      '<div class="tbl-rola" style="margin-top:8px"><table class="tbl"><thead><tr><th>Mês</th><th class="r">Receitas</th><th class="r">Despesas</th><th class="r">Reservado</th><th class="r">Saldo livre</th></tr></thead><tbody>' +
       meses.slice().reverse().map(function(x){
         return '<tr><td style="text-transform:capitalize">' + F.mesLabel(x.mes) + '</td>' +
           '<td class="r num pos">' + fmt(x.receitas) + '</td>' +
           '<td class="r num neg">' + fmt(x.despesas) + '</td>' +
-          '<td class="r num" style="color:' + (x.saldo>=0?'var(--ink)':'var(--neg)') + ';font-weight:650">' + fmt(x.saldo) + '</td></tr>';
+          '<td class="r num res">' + fmt(x.reservado) + '</td>' +
+          '<td class="r num" style="color:' + (x.livre>=0?'var(--ink)':'var(--neg)') + ';font-weight:650">' + fmt(x.livre) + '</td></tr>';
       }).join('') + '</tbody></table></div>' +
     '</section>';
 
@@ -3275,9 +3570,10 @@ function formMov(tipo, opts){
     contaDestinoId: opts.contaDestinoId || '',
     cartaoId: opts.cartaoId || '',
     pagarCom: opts.cartaoId ? 'cartao:' + opts.cartaoId : 'conta:' + ((contaPadrao()||{}).id),
-    parcelas: 1,
-    categoria: '', descricao: '', obs: '', forma: '',
-    direcao: opts.direcao || 'concedido', pessoa: '', prazo: '', contaEmp: opts.contaId || '',
+    parcelas: opts.parcelas || 1,
+    categoria: opts.categoria || '', descricao: opts.descricao || '', obs: opts.obs || '', forma: opts.forma || '',
+    /* P09: o dinheiro quase sempre sai de uma conta — ela já vem escolhida */
+    direcao: opts.direcao || 'concedido', pessoa: '', prazo: '', contaEmp: opts.contaId || (contaPadrao()||{}).id || '',
     prevTipo: 'despesa', vencimento: F.diaNoMes(F.addMeses(F.mesAtual(),1), 10), repete: '',
     prevParcelas: 1, prevCada: 'mensal', prevBase: 'parcela'
   };
@@ -3307,6 +3603,9 @@ function formMov(tipo, opts){
             ico(t.ic) + '<span>' + t.nome + '</span></button>';
         }).join('') +
       '</div>') +
+    (editando && F.impedimentosParaEditar(editando, { tipo:'' }).length
+      ? '<div class="note note-res" style="margin-top:10px">Esta compra está numa fatura que já tem pagamento. ' +
+        'Você pode mudar descrição e categoria; valor, parcelas, cartão e mês ficam travados.</div>' : '') +
     '<div id="campos"></div>' +
     '<div class="erros" id="erros"></div>' +
     '<div class="sheet-actions">' +
@@ -3459,6 +3758,11 @@ function formMov(tipo, opts){
               ' Não sai da conta agora — vira despesa no mês de cada parcela.</div>';
           }
         }
+        if (d.tipo === 'emprestimo' && d.direcao === 'concedido' && contaEmp && d.valor &&
+            F.conta(contaEmp) && d.valor > F.saldoConta(F.conta(contaEmp))) {
+          html += '<div class="note note-neg">O valor passa do saldo de <b>' + esc(F.conta(contaEmp).nome) +
+            '</b>. Se é uma dívida antiga, de antes de você usar o app, escolha <b>Nenhuma</b> em “Saiu de”.</div>';
+        }
         /* empréstimo sem conta: só registra a dívida, sem mexer em saldo */
         if (d.tipo === 'emprestimo' && !contaEmp) {
           html += '<div class="note note-mut">Nenhuma conta será movimentada. ' +
@@ -3503,7 +3807,8 @@ function camposDoTipo(d){
       'value="' + (d.valor ? fmt(d.valor,{nosymbol:true}) : '') + '"></div>';
   var dataCampo = function(id, rotulo, v){
     return '<div class="field"><label for="' + id + '">' + rotulo + '</label>' +
-      '<input class="input" type="date" id="' + id + '" value="' + esc(v) + '"></div>';
+      '<input class="input" type="date" id="' + id + '" value="' + esc(v) + '" min="2000-01-01"' +
+      (id === 'fData' ? ' max="' + F.hojeISO() + '"' : '') + '></div>';
   };
 
   if (d.tipo === 'despesa') {
@@ -3584,9 +3889,9 @@ function camposDoTipo(d){
         '<datalist id="pessoasLista">' + Object.keys(pessoas).map(function(p){ return '<option value="' + esc(p) + '">'; }).join('') + '</datalist></div>' +
       '<div class="field"><label for="fConta">' + (d.direcao==='concedido'?'Saiu de':'Entrou em') + '</label>' +
         '<select class="input" id="fConta">' +
-          '<option value="">Não informar — já está no saldo das contas</option>' +
-          opcoesConta(d.contaEmp) + '</select>' +
-        '<div class="hint">Para empréstimos antigos, deixe sem conta: o dinheiro saiu antes de você ' +
+          opcoesConta(d.contaEmp) +
+          '<option value=""' + (d.contaEmp ? '' : ' selected') + '>Nenhuma — dívida antiga, já está no saldo</option></select>' +
+        '<div class="hint">Só escolha “Nenhuma” para empréstimos antigos: o dinheiro saiu antes de você ' +
           'começar a usar o app e o saldo que você cadastrou já reflete isso.</div></div>' +
       '<div id="extras"></div>' +
       '<div class="field"><label for="fDesc">Motivo</label>' +
@@ -3647,10 +3952,7 @@ function salvarMov(d, editando){
   var desc = (el('fDesc')||{}).value || '';
   var obs = (el('fObs')||{}).value || '';
 
-  function mostrar(lista){
-    el('erros').innerHTML = lista.length
-      ? '<ul>' + lista.map(function(e){ return '<li>' + esc(e) + '</li>'; }).join('') + '</ul>' : '';
-  }
+  var mostrar = mostrarErros;
 
   /* --- previsto não entra no razão --- */
   if (d.tipo === 'previsto') {
@@ -3690,6 +3992,7 @@ function salvarMov(d, editando){
     var contaE = (el('fConta')||{}).value;
     if (!valor) erros.push('Informe o valor.');
     if (!pessoa) erros.push('Diga o nome da pessoa.');
+    erros = erros.concat(F.validarData(data));
     if (erros.length) return mostrar(erros);
     marcar();
     var eid = F.uid();
@@ -3729,6 +4032,7 @@ function salvarMov(d, editando){
   }
 
   erros = erros.concat(F.validarMov(m));
+  if (editando) erros = erros.concat(F.impedimentosParaEditar(editando, m));
   if (erros.length) return mostrar(erros);
 
   marcar();
@@ -3991,7 +4295,7 @@ function formCartao(c){
             : { nome:'', contaPagamentoId:(contaPadrao()||{}).id, limite:0, diaFechamento:20, diaVencimento:27 };
   function dias(sel){
     var o = '';
-    for (var i=1;i<=28;i++) o += '<option value="' + i + '"' + (sel===i?' selected':'') + '>dia ' + i + '</option>';
+    for (var i=1;i<=31;i++) o += '<option value="' + i + '"' + (sel===i?' selected':'') + '>dia ' + i + '</option>';
     return o;
   }
   abrirSheet(
@@ -4054,7 +4358,7 @@ function formPagarFatura(cartaoId, comp){
     '<div class="field"><label for="pgConta">De qual conta sai o dinheiro</label>' +
       '<select class="input" id="pgConta">' + opcoesConta(c.contaPagamentoId) + '</select></div>' +
     '<div class="field"><label for="pgData">Data</label>' +
-      '<input class="input" type="date" id="pgData" value="' + F.hojeISO() + '"></div>' +
+      '<input class="input" type="date" id="pgData" value="' + F.hojeISO() + '" min="2000-01-01" max="' + F.hojeISO() + '"></div>' +
     '<div class="erros" id="erros"></div>' +
     '<div class="note note-mut" id="pgResumo"></div>' +
     '<div class="sheet-actions">' +
@@ -4083,10 +4387,7 @@ function formPagarFatura(cartaoId, comp){
           cartaoId:cartaoId, competencia:comp, descricao:'Fatura ' + c.nome,
           criadoEm:new Date().toISOString() };
         var erros = F.validarMov(m);
-        if (erros.length) {
-          el('erros').innerHTML = '<ul>' + erros.map(function(e){ return '<li>' + esc(e) + '</li>'; }).join('') + '</ul>';
-          return;
-        }
+        if (erros.length) { mostrarErros(erros); return; }
         marcar();
         F.getDB().mov.push(m);
         salvar(); fecharSheet(); toast('Fatura paga', true); render();
@@ -4101,6 +4402,9 @@ function formBaixaEmprestimo(id, tipo){
   var saldo = F.saldoEmprestimo(e);
   var conc = e.direcao === 'concedido';
   var perda = tipo === 'perda';
+  /* P09: a conta já vem escolhida — a do próprio empréstimo, ou a do dia a dia */
+  var origemEmp = F.movsDoEmprestimo(id).filter(function(x){ return x.contaId && F.conta(x.contaId); })[0];
+  var contaDaBaixa = origemEmp ? origemEmp.contaId : ((contaPadrao()||{}).id || '');
   abrirSheet(
     '<div class="sheet-head"><h2>' + (perda ? 'Dar como perdido' : (conc ? 'Recebi de ' : 'Paguei para ') + esc(e.pessoa)) + '</h2>' +
       '<button class="iconbtn" data-act="fechar" aria-label="Fechar">' + ico('close') + '</button></div>' +
@@ -4110,11 +4414,11 @@ function formBaixaEmprestimo(id, tipo){
     (perda ? '' :
       '<div class="field"><label for="bConta">' + (conc?'Entrou em':'Saiu de') + '</label>' +
         '<select class="input" id="bConta">' +
-          '<option value="">Não informar — já está no saldo das contas</option>' +
-          opcoesConta('') + '</select>' +
+          opcoesConta(contaDaBaixa) +
+          '<option value="">Nenhuma — acerto antigo, já está no saldo</option></select>' +
         '<div class="hint" id="bContaHint"></div></div>') +
     '<div class="field"><label for="bData">Data</label>' +
-      '<input class="input" type="date" id="bData" value="' + F.hojeISO() + '"></div>' +
+      '<input class="input" type="date" id="bData" value="' + F.hojeISO() + '" min="2000-01-01" max="' + F.hojeISO() + '"></div>' +
     '<div class="erros" id="erros"></div>' +
     '<div class="note note-mut">' + (perda
       ? 'O valor sai de "a receber" e vira despesa na categoria Perda com empréstimo. Nenhuma conta é movimentada.'
@@ -4146,10 +4450,7 @@ function formBaixaEmprestimo(id, tipo){
           m.descricao = conc ? e.pessoa + ' devolveu' : 'Devolvi para ' + e.pessoa;
         }
         var erros = F.validarMov(m);
-        if (erros.length) {
-          el('erros').innerHTML = '<ul>' + erros.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>';
-          return;
-        }
+        if (erros.length) { mostrarErros(erros); return; }
         marcar();
         F.getDB().mov.push(m);
         salvar(); fecharSheet();
@@ -4599,9 +4900,15 @@ function restaurarBackup(file){
     try {
       var d = JSON.parse(fr.result);
       var novo = F.normalizar(d);
+      /* P14: antes de trocar tudo, diz o que a conferência recusou ou estranhou */
+      var rn = F.relatorioNormalizacao();
+      var lista = function(o){ return Object.keys(o).map(function(k){ return '<li>' + o[k] + ' × ' + esc(k) + '</li>'; }).join(''); };
+      var achados =
+        (Object.keys(rn.recusados).length ? '<div class="note note-neg" style="margin-top:10px"><b>Ficaram de fora:</b><ul style="margin:6px 0 0;padding-left:18px">' + lista(rn.recusados) + '</ul></div>' : '') +
+        (Object.keys(rn.avisos).length ? '<div class="note note-res" style="margin-top:10px"><b>Entraram, mas confira:</b><ul style="margin:6px 0 0;padding-left:18px">' + lista(rn.avisos) + '</ul></div>' : '');
       confirmar('Restaurar este backup?',
         'O conteúdo atual será substituído por <b>' + novo.mov.length + '</b> movimentações, <b>' +
-        novo.contas.length + '</b> contas e <b>' + novo.metas.length + '</b> metas.',
+        novo.contas.length + '</b> contas e <b>' + novo.metas.length + '</b> metas.' + achados,
         'Restaurar', function(){
           marcar(); F.setDB(novo); salvar(); irPara('visao'); toast('Backup restaurado', true);
         });
@@ -4623,7 +4930,11 @@ function carregarExemplo(){
   D.cartoes = [{ id:CARD, nome:'Nubank', contaPagamentoId:CC, limite:800000,
     diaFechamento:20, diaVencimento:27, cor:F.PAL[6] }];
 
-  function mov(o){ D.mov.push(Object.assign({ id:F.uid(), criadoEm:new Date().toISOString() }, o)); }
+  /* o exemplo não pode ter lançamento com data no futuro (P08): o que cairia depois de hoje fica em hoje */
+  function mov(o){
+    if (o.data > F.hojeISO()) o.data = F.hojeISO();
+    D.mov.push(Object.assign({ id:F.uid(), criadoEm:new Date().toISOString() }, o));
+  }
   for (var i = 2; i >= 0; i--) {
     mov({ tipo:'receita', valor:480000, data:dia(-i,5), contaId:CC, categoria:'Salário', descricao:'Salário' });
     mov({ tipo:'despesa', valor:165000, data:dia(-i,10), contaId:CC, categoria:'Moradia', descricao:'Aluguel', forma:'Pix' });
@@ -4712,8 +5023,11 @@ var ACOES = {
     if (!m) return;
     var copia = JSON.parse(JSON.stringify(m));
     delete copia.id; copia.data = F.hojeISO();
+    /* P19: a cópia leva tudo, menos a data (que vira hoje) */
     formMov(m.tipo, { editar:null, valor:copia.valor, contaId:copia.contaId,
-      contaOrigemId:copia.contaOrigemId, contaDestinoId:copia.contaDestinoId, cartaoId:copia.cartaoId });
+      contaOrigemId:copia.contaOrigemId, contaDestinoId:copia.contaDestinoId, cartaoId:copia.cartaoId,
+      categoria:copia.categoria, descricao:copia.descricao, obs:copia.obs, forma:copia.forma,
+      parcelas:parseInt(copia.parcelas, 10) || 1 });
   },
   'mov-apagar': function(id){
     var m = F.getDB().mov.filter(function(x){ return x.id === id; })[0];
@@ -4863,6 +5177,14 @@ var ACOES = {
   },
 
   backup: exportarBackup,
+  'resgate-baixar': function(){
+    var rg = lerResgate();
+    if (rg && baixar('meu-dinheiro-copia-original-' + F.hojeISO() + '.txt', rg.bruto, 'text/plain;charset=utf-8')) toast('Cópia original baixada');
+  },
+  'resgate-dispensar': function(){
+    confirmar('Dispensar a cópia original?', 'Ela é a única forma de recuperar o que não pôde ser lido. Baixe antes, se ainda não baixou.',
+      'Dispensar', function(){ try { localStorage.removeItem(KEY_RESGATE); } catch(e){} render(); }, true);
+  },
   restaurar: function(){ var f = el('fileInput'); if (f) f.click(); },
   'csv-mov': exportarMovimentacoes,
   'csv-cat': exportarCategorias,
@@ -4892,7 +5214,8 @@ function formConfirmarPrevisto(p){
     '<div class="field"><label for="cfConta">' + (receita?'Entrou em':'Saiu de') + '</label>' +
       '<select class="input" id="cfConta">' + opcoesConta((contaPadrao()||{}).id) + '</select></div>' +
     '<div class="field"><label for="cfData">Data</label>' +
-      '<input class="input" type="date" id="cfData" value="' + F.hojeISO() + '"></div>' +
+      '<input class="input" type="date" id="cfData" value="' + F.hojeISO() + '" min="2000-01-01" max="' + F.hojeISO() + '"></div>' +
+    '<div class="erros" id="erros"></div>' +
     (p.repete === 'mensal'
       ? '<label class="check"><input type="checkbox" id="cfProx" checked><span>Já criar a próxima, com vencimento em ' +
         F.dataCurta(F.diaNoMes(F.addMeses(F.mesKey(p.vencimento),1), F.fromISO(p.vencimento).getDate())) + '.</span></label>'
@@ -4905,7 +5228,9 @@ function formConfirmarPrevisto(p){
       ligarMoeda(el('cfValor'));
       el('btnConf').addEventListener('click', function(){
         var v = F.digitsToCents(el('cfValor').value);
-        if (!v) { toast('Informe o valor'); return; }
+        var errosC = v ? [] : ['O valor precisa ser maior que zero.'];
+        errosC = errosC.concat(F.validarData(el('cfData').value || F.hojeISO()));
+        if (errosC.length) { mostrarErros(errosC); return; }
         marcar();
         var D = F.getDB();
         D.mov.push({ id:F.uid(), tipo: receita ? 'receita' : 'despesa', valor:v,
@@ -4963,7 +5288,15 @@ document.addEventListener('change', function(ev){
 });
 
 document.addEventListener('keydown', function(ev){
-  if (ev.key === 'Escape' && sheetAberto) fecharSheet();
+  if (ev.key === 'Escape' && sheetAberto) { fecharSheet(); return; }
+  /* P16: Enter num campo conclui o formulário, como o botão principal */
+  if (ev.key === 'Enter' && sheetAberto && !ev.defaultPrevented && !ev.isComposing) {
+    var t = ev.target;
+    if (!t || !t.closest || !t.closest('#sheet')) return;
+    if (t.tagName !== 'INPUT' || t.type === 'checkbox' || t.type === 'file') return;
+    var principal = el('sheet').querySelector('.sheet-actions .btn-primary');
+    if (principal && !principal.disabled) { ev.preventDefault(); principal.click(); }
+  }
 });
 document.getElementById('scrim').addEventListener('click', function(ev){
   if (ev.target === this) fecharSheet();
